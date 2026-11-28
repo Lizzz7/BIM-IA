@@ -26,6 +26,29 @@ Abre **http://127.0.0.1:8770/**. Si el complemento de Revit ocupa ese puerto,
 define `NEXO_PUERTO=8771` antes de arrancar (`$env:NEXO_PUERTO="8771"` en PowerShell).
 El comando anterior `python nexo-ia/servidor.py` sigue siendo compatible.
 
+## Importar otra obra: IFC, CSV o JSON
+
+Pulsa **＋ Importar proyecto** en la cabecera del mismo panel:
+
+1. Crea una obra o selecciona una obra importada.
+2. Carga sus archivos y selecciona la fecha de inicio.
+3. Para CSV, elige presupuesto, elementos o vínculos; revisa el mapeo de columnas.
+4. Pulsa **Validar y previsualizar** y revisa errores, advertencias y fuentes.
+5. Confirma. La obra aparece en el selector existente, sin editar código.
+
+Admite **IFC + presupuesto CSV**, **JSON neutral** y **CSV sin BIM**.
+El asistente incluye plantillas descargables. JSON no significa cualquier esquema:
+consulta [docs/IMPORTACIONES.md](docs/IMPORTACIONES.md) y
+los [ejemplos](docs/ejemplos_importacion/).
+
+No se añade SQLite ni otro servicio de base de datos. Se conservan originales,
+hashes y versiones JSON inmutables en `NEXO_MODELOS`; los avances siguen en
+`NEXO_ESTADO/<proyecto_id>/`. Las obras anteriores y sus adaptadores se conservan.
+Los elementos IFC **no se vinculan automáticamente a partidas por nombre**:
+esa relación debe suministrarse explícitamente. Sin presupuesto no hay valorización;
+sin cronograma no se presenta SPI; el flujo heredado de dron sigue disponible para
+las obras compatibles, no se activa con supuestos en las nuevas importaciones.
+
 ## Nuevo proyecto: Desafío 3
 
 **NEXO ayuda a minimizar errores de cantidades y costos, automatizar revisiones y

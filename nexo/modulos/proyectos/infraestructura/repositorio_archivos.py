@@ -171,6 +171,9 @@ def _modelo_de_carpeta(d: Path):
     for k, p in arch.items():                             # el manifiesto no puede apuntar fuera de su carpeta
         if d.resolve() not in p.parents:
             raise ValueError(f"{d}/modelo.json: '{k}' apunta fuera de la carpeta")
+    if man.get("formato") == "nexo-proyecto/1":
+        from .modelo_importado import ModeloImportado
+        return ModeloImportado(man, arch)
     return Modelo(man["id"], man["version"], arch, nombre=man.get("nombre"), publicado=man.get("publicado"),
                   origen=f"publicado por {man.get('autor', '?')}" + (f": {man['comentario']}" if man.get("comentario") else ""))
 
@@ -299,7 +302,12 @@ _candados_lock = threading.Lock()
 
 def candado(nombre) -> threading.Lock:
     """Un candado por (modelo, uso): un modelo no bloquea a otro."""
-    k = (actual().id, nombre)
+    return candado_proyecto(actual().id, nombre)
+
+
+def candado_proyecto(proyecto_id, nombre) -> threading.Lock:
+    """También utilizable antes de que la primera versión entre al catálogo."""
+    k = (proyecto_id, nombre)
     with _candados_lock:
         return _candados.setdefault(k, threading.Lock())
 

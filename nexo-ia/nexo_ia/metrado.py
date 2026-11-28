@@ -27,6 +27,9 @@ def registrar(ped):
             return {"ok": True, "simulado": True, "guardado": False, **{
                 k: r[k] for k in ("aplicados", "rechazados", "alertas", "monto_cd")},
                 "elementos": [], "registroGlobal": reg.get("global", ""), "notas": []}
+        m = D.actual()
+        if "normalizado" in m.F and m.version != sorted(D.registro()[m.id], key=D.clave_version)[-1]:
+            raise ValueError("Existe una nueva versión importada. Recargue el proyecto antes de registrar.")
         r = ejecutar(RegistrosJSON(D.ruta_registros()), ped, D.partidas(), D.elementos(),
                      D.huellas()["version_datos"])
         if r["guardado"] and not r["reintento"]:
