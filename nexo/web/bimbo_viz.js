@@ -27,7 +27,16 @@
   document.addEventListener("pointermove", ev => {
     const t = ev.target.closest && ev.target.closest("[data-tip]");
     if (!t) { tip.hidden = true; return; }
-    tip.innerHTML = t.dataset.tip; tip.hidden = false;
+    // Los atributos se decodifican al leer dataset: no volver a interpretarlos como HTML.
+    tip.replaceChildren();
+    let destino = tip;
+    for (const fragmento of t.dataset.tip.split(/(<\/?b>|<br\s*\/?>)/i)) {
+      if (/^<b>$/i.test(fragmento)) { const b = document.createElement("b"); tip.append(b); destino = b; }
+      else if (/^<\/b>$/i.test(fragmento)) destino = tip;
+      else if (/^<br\s*\/?>$/i.test(fragmento)) { tip.append(document.createElement("br")); destino = tip; }
+      else destino.append(document.createTextNode(fragmento));
+    }
+    tip.hidden = false;
     const w = tip.offsetWidth, h = tip.offsetHeight;
     tip.style.left = Math.min(innerWidth - w - 8, ev.clientX + 14) + "px"; tip.style.top = Math.max(8, ev.clientY - h - 12) + "px";
   });
@@ -52,7 +61,7 @@
       return `<circle class="bv-arco" r="${R}" cx="110" cy="110" fill="none" stroke="${d.color}" stroke-width="26" stroke-dasharray="${len} ${C - len}"
         stroke-dashoffset="${off}" style="--i:${i};--c:${C}" data-tip="<b>${e_(d.etiqueta)}</b><br>${fmt(d.valor)} · ${pct(d.valor / tot * 100)}"></circle>`;
     }).join("");
-    return `<div class="bv-donut"><svg viewBox="0 0 220 220" role="img" aria-label="${e_(titulo)}: ${datos.map(d => `${d.etiqueta} ${pct(d.valor / tot * 100)}`).join(", ")}">
+    return `<div class="bv-donut"><svg viewBox="0 0 220 220" role="img" aria-label="${e_(titulo + ": " + datos.map(d => `${d.etiqueta} ${pct(d.valor / tot * 100)}`).join(", "))}">
         <circle r="${R}" cx="110" cy="110" fill="none" stroke="#1A2540" stroke-width="26"/><g transform="rotate(-90 110 110)">${arcos}</g>
         <text x="110" y="106" text-anchor="middle" class="bv-c1">${e_(centro)}</text><text x="110" y="128" text-anchor="middle" class="bv-c2">${e_(sub)}</text></svg>
       ${leyenda(datos.map(d => [d.etiqueta, d.color, pct(d.valor / tot * 100, 0)]))}</div>`;
@@ -85,6 +94,7 @@
 
   /* ---------------------------------------------------------------- medidor SPI */
   function medidor(spi, estado) {
+    if (spi == null) return '<div class="bv-vacio"><b>SPI no disponible</b><span>Falta cronograma o un monto programado calculable.</span></div>';
     const max = 1.5, v = Math.max(0, Math.min(max, spi ?? 0)), ang = -90 + v / max * 180;
     const arco = (a, b, col) => { const p = t => { const r = (-180 + t / max * 180) * Math.PI / 180; return [110 + 84 * Math.cos(r), 110 + 84 * Math.sin(r)]; };
       const [x1, y1] = p(a), [x2, y2] = p(b); return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A84 84 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="butt"/>`; };
@@ -190,6 +200,15 @@
   function dibujar(k, animar) {
     const C = V.C, d = C.d, el = $("#bvG_" + k); if (!el) return;
     const t = tipoDe(k);
+    const caps = d.capacidades || {};
+    if ((["comp","caps"].includes(k) && caps.presupuesto === false) ||
+        (k === "meses" && caps.cronograma === false) || (k === "dron" && caps.dron === false) ||
+        d.publicacion_pendiente) {
+      const razon = d.publicacion_pendiente ? "El ingeniero aún no compartió una versión." :
+        k === "meses" ? "No se suministró cronograma." : k === "dron" ? "No hay evidencia y reglas de dron compatibles." : "No se suministró presupuesto.";
+      el.innerHTML = `<div class="bv-vacio"><b>No disponible</b><span>${e_(razon)}</span></div>`;
+      return;
+    }
     const F = {
       comp: {dona: () => donut(C.comp, solC(C.b.bruta), "total con IGV", "Composición del presupuesto") + tabla(["Concepto", "Monto"], C.comp.map(x => [e_(x.etiqueta), sol(x.valor)])),
              barras: () => barrasH(C.comp), tabla: () => tablaAbierta(["Concepto", "Monto", "%"], C.comp.map(x => [e_(x.etiqueta), sol(x.valor), pct(x.valor / C.b.bruta * 100)]).concat([["<b>Total con IGV</b>", `<b>${sol(C.b.bruta)}</b>`, "100 %"]]))},
@@ -215,16 +234,18 @@
     let d;
     try { const r = await fetch("/api/ia/panorama" + (corte ? "?corte=" + corte : "")); d = await r.json(); if (!r.ok || d.ok === false) throw new Error(d.error); }
     catch (err) { return; }
-    const firma = [d.corte, d.valorizado, d.programado, d.dron && d.dron.fecha, d.hallazgos.length].join("|");
+    const firma = JSON.stringify([d.modelo,d.corte,d.presupuesto,d.valorizado,d.programado,d.dron,d.hallazgos,d.publicacion_pendiente]);
     if (firma === V.firma && $("#bvHero")) return;
     V.firma = firma; V.datos = d;
     const b = d.presupuesto, pisos = (typeof S !== "undefined" && S.datos && S.datos.niveles && S.datos.niveles.length) || 10;
+    const crono = d.capacidades?.cronograma !== false;
     const hora = new Date().getHours(), saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
     let hero = $("#bvHero");
     if (!hero) { hero = document.createElement("section"); hero.id = "bvHero"; hero.className = "bv-hero"; pag.insertBefore(hero, pag.firstChild); }
     hero.innerHTML = `<div class="bv-hero-txt"><span class="bv-kicker">✦ ${saludo} · panorama al ${e_(d.corte.split("-").reverse().join("/"))}</span>
         <h1>Tu obra en un vistazo</h1>
-        <p>Llevas <b>${pct(d.avance_pct)}</b> del presupuesto valorizado; el cronograma pedía <b>${pct(d.programado_pct)}</b>.
+        <p>${d.publicacion_pendiente ? "El ingeniero aún no compartió una versión." : d.capacidades?.presupuesto === false ? "Sin presupuesto suministrado." :
+          `Llevas <b>${pct(d.avance_pct)}</b> del presupuesto valorizado; ${crono ? `el cronograma pedía <b>${pct(d.programado_pct)}</b>.` : "no se suministró cronograma."}`}
           ${d.spi == null ? "" : d.spi >= 1 ? "Vas a tiempo. 💪" : d.spi >= 0.9 ? "Hay que acelerar un poco." : "Estás atrasado: revisa los frentes en Control."}</p>
         <div class="bv-heronums">
           <div><small>Valorizado (CD)</small><b data-cuenta="${d.valorizado}" data-fmt="solC">${solC(d.valorizado)}</b></div>
@@ -232,7 +253,7 @@
           <div><small>Por ejecutar</small><b data-cuenta="${d.saldo}" data-fmt="solC">${solC(d.saldo)}</b></div></div>
         <div class="bv-progreso" role="img" aria-label="Avance ${pct(d.avance_pct)} de 100 %, programado ${pct(d.programado_pct)}">
           <i style="--w:${Math.min(100, d.avance_pct)}%"></i><em style="left:${Math.min(100, d.programado_pct)}%" title="Programado"></em></div></div>
-      <div class="bv-hero-img">${edificio(d.avance_pct, pisos)}<span class="bv-edif-lbl">${Math.round(pisos * d.avance_pct / 100)} de ${pisos} niveles equivalentes</span></div>`;
+      <div class="bv-hero-img">${edificio(d.avance_pct, pisos)}<span class="bv-edif-lbl">Ilustración del avance valorizado, no niveles construidos</span></div>`;
 
     let sec = $("#bvPanorama");
     if (!sec) { sec = document.createElement("section"); sec.id = "bvPanorama"; sec.className = "bv-panorama"; const g = pag.querySelector(".grid"); pag.insertBefore(sec, g || null); }
@@ -308,7 +329,8 @@
         if (d.spi != null) p.push(d.spi >= 1 ? `Vas a tiempo: SPI ${d.spi.toFixed(2)}.` : `Ojo: el SPI está en ${d.spi.toFixed(2)} (${d.estado_plazo}).`);
         p.push(`Llevas ${pct(d.avance_pct)} valorizado (${solC(d.valorizado)}).`);
         const pend = d.hallazgos.reduce((s, h) => s + h.pendientes, 0); if (pend) p.push(`Hay ${pend} hallazgos por revisar.`);
-        mensaje = p.join(" ");
+        mensaje = d.publicacion_pendiente ? "El ingeniero aún no compartió una versión de este proyecto." :
+          d.capacidades?.presupuesto === false ? "Este proyecto aún no tiene presupuesto suministrado." : p.join(" ");
         if (!globo.hidden) txt.querySelector("p").textContent = mensaje;
       }
     };

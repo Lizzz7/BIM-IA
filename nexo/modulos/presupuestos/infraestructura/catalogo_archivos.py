@@ -22,13 +22,17 @@ class CatalogoArchivos:
         return archivos
 
     def listar(self):
-        return ([{"id": k, "nombre": p.name} for k, p in self._archivos().items()] +
+        return ([{"id": "actual", "nombre": "Presupuesto importado actual"}] if "normalizado" in self.modelo.F else []) + (
+                [{"id": k, "nombre": p.name} for k, p in self._archivos().items()] +
                 [{"id": "modelo:" + v, "nombre": "Modelo publicado " + v}
                  for v in sorted(self.modelos)])
 
     def leer(self, identificador):
         if not isinstance(identificador, str):
             raise ValueError("Versión de presupuesto no válida.")
+        if identificador == "actual" and "normalizado" in self.modelo.F:
+            return {"fuente": self.modelo.resumen(), "partidas": deepcopy(list(self.modelo.partidas.values())),
+                    "apu": {}, "recursos": {}}
         if identificador.startswith("modelo:"):
             modelo = self.modelos.get(identificador[7:])
             if not modelo:

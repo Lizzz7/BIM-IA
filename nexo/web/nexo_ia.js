@@ -296,6 +296,10 @@
         ${"webkitSpeechRecognition" in window ? '<button class="btn bb-env" id="iaVoz" title="Dictar" aria-label="Dictar el parte">🎤</button>' : ""}<button class="btn pri bb-env" id="iaInterp" title="Enviar" aria-label="Enviar">➤</button></div></div>`, ".grid");
     if (!box || box.dataset.listo) return;
     box.dataset.listo = 1;
+    if (window.NEXO_PROYECTO_DESAFIO || window.NEXO_PROYECTO_IMPORTADO) {
+      box.querySelector("#iaChat .ia-burb").textContent = "Soy BIMbo. Consulta el presupuesto y los costos de este proyecto. Sin cronograma no calculo SPI ni atraso. Para ingresar cantidades usa Partidas o el visor.";
+      box.querySelector(".bb-sug").hidden = true;
+    }
     $q("#iaFecha").value = (typeof S !== "undefined" && S.diaSel) || corte();
     box.querySelectorAll(".ia-ej").forEach(x => x.onclick = () => enviar(EJEMPLOS[+x.dataset.i]));
     $q("#iaInterp").onclick = () => enviar();
@@ -325,7 +329,7 @@
     IA.chat.push({rol: "yo", texto}, {rol: "ia", cargando: true});
     pintarChat();
     const m = IA.chat[IA.chat.length - 1];
-    try { m.r = await pide("/api/ia/parte", {texto, fecha: $q("#iaFecha").value, corte: corte()}); }
+    try { m.r = await pide(window.NEXO_PROYECTO_DESAFIO ? "/api/proyectos/desafio-3/consulta" : "/api/ia/parte", {texto, fecha: $q("#iaFecha").value, corte: corte()}); }
     catch (err) { m.error = err.message; }
     m.cargando = false; pintarChat();
   }
@@ -616,6 +620,10 @@
   const EST = {construido: ["Construido (medido)", "ok"], inferido: ["Inferido por secuencia", ""], dudoso: ["Dudoso · revisar", "warn"],
     no_construido: ["No construido", "bad"], no_observable: ["No observable", ""]};
   function pintarDron() {
+    if (window.NEXO_PROYECTO_DESAFIO || window.NEXO_PROYECTO_IMPORTADO) {
+      slot("dron", "iaDronNoDisponible", '<h3>Avance por dron</h3><p>Este proyecto no suministra evidencia y reglas de ejecución compatibles. El visor y el registro manual siguen disponibles.</p>');
+      return;
+    }
     const box = slot("dron", "iaDron", `<div class="fila" style="margin:0 0 8px;justify-content:space-between;flex-wrap:wrap;gap:8px">
         <h3 style="margin:0">Avance por dron · nube de puntos vs. modelo <span class="ia-badge">✦ IA</span></h3>
         <span class="nota" id="iaDronMeta" style="margin:0"></span></div>
@@ -1089,30 +1097,12 @@
     const nueva = function () { const r = orig.apply(this, arguments); try { extra(); } catch (err) { console.error("[IA]", err); } return r; };
     try { eval(nombre + " = nueva"); } catch (err) { console.error("[IA] no se pudo enganchar " + nombre, err); }
   }
-  envolver("pControl", pintarAuditoria);
-  envolver("pParte", pintarParte);
-  envolver("pValorizaciones", () => { pintarSemaforo(); pintarCostos(); pintarPrecios(); setTimeout(ordenarValorizaciones, 0); });
-  envolver("pConfig", () => { pintarTraza(); pintarVersiones(); });
-  /* ================================================================ SELECTOR DE MODELO Y VERSIÓN (cabecera) */
-  async function selectorModelo() {
-    let r; try { r = await pide("/api/modelos"); } catch (_) { return; }
-    const hdr = document.querySelector("header"), sp = hdr && hdr.querySelector(".sp"); if (!hdr) return;
-    const actual = r.actual, m = r.modelos.find(x => x.id === actual.id);
-    if (r.modelos.length === 1 && (!m || m.versiones.length <= 1)) return;   // nada que elegir: no ocupar la cabecera
-    const el = document.createElement("label"); el.className = "campo"; el.style.marginLeft = "10px";
-    el.innerHTML = `Modelo <select class="inp" id="iaModelo">${r.modelos.map(x => `<option value="${e_(x.id)}" ${x.id === actual.id ? "selected" : ""}>${e_(x.nombre)}</option>`).join("")}</select>
-      <select class="inp" id="iaVersion" title="Versión publicada desde Revit">${(m ? m.versiones : []).map((v, i) => `<option value="${e_(v.version)}" ${v.version === actual.version ? "selected" : ""}>${e_(v.version)}${i === 0 ? " · vigente" : ""}</option>`).join("")}</select>`;
-    hdr.insertBefore(el, sp ? sp.nextSibling : null);
-    const cambiar = (mid, ver) => {
-      document.cookie = `nexo_modelo=${encodeURIComponent(mid)}; path=/; max-age=2592000; samesite=lax`;
-      document.cookie = ver ? `nexo_version=${encodeURIComponent(ver)}; path=/; max-age=2592000; samesite=lax` : "nexo_version=; path=/; max-age=0";
-      location.reload();
-    };
-    $q("#iaModelo").onchange = ev => cambiar(ev.target.value, "");
-    $q("#iaVersion").onchange = ev => cambiar(actual.id, ev.target.selectedIndex === 0 ? "" : ev.target.value);
-    if (m && m.versiones[0].version !== actual.version) aviso(`Estás viendo la versión ${actual.version}; la vigente es ${m.versiones[0].version}`);
+  if (!window.NEXO_PROYECTO_DESAFIO) {
+    envolver("pControl", pintarAuditoria);
+    envolver("pValorizaciones", () => { pintarSemaforo(); pintarCostos(); pintarPrecios(); setTimeout(ordenarValorizaciones, 0); });
+    envolver("pConfig", () => { pintarTraza(); pintarVersiones(); });
   }
-  selectorModelo();
-  pide("/api/ia/estado").then(st => { IA.estado = st; barraVersiones(); }).catch(() => {});
+  envolver("pParte", pintarParte);
+  pide("/api/ia/estado").then(st => { IA.estado = st; if (!window.NEXO_PROYECTO_DESAFIO) barraVersiones(); }).catch(() => {});
   if (typeof S !== "undefined" && S.datos) pintar();
 })();

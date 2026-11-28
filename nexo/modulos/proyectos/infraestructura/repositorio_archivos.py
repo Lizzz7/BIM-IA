@@ -171,6 +171,9 @@ def _modelo_de_carpeta(d: Path):
     for k, p in arch.items():                             # el manifiesto no puede apuntar fuera de su carpeta
         if d.resolve() not in p.parents:
             raise ValueError(f"{d}/modelo.json: '{k}' apunta fuera de la carpeta")
+    if man.get("formato") == "nexo-proyecto/1":
+        from .modelo_importado import ModeloImportado
+        return ModeloImportado(man, arch)
     return Modelo(man["id"], man["version"], arch, nombre=man.get("nombre"), publicado=man.get("publicado"),
                   origen=f"publicado por {man.get('autor', '?')}" + (f": {man['comentario']}" if man.get("comentario") else ""))
 
@@ -181,6 +184,7 @@ _reg_lock = threading.Lock()
 
 def _firma():
     fs = sorted(f"{p}{p.stat().st_mtime_ns}" for p in MODELOS.glob("*/*/modelo.json")) if MODELOS.exists() else []
+    fs += sorted(f"{p}{p.stat().st_mtime_ns}" for p in (REPO / "desafio_3").glob("*") if p.is_file())
     return hashlib.sha1(("|".join(fs) + str(REPO)).encode()).hexdigest()
 
 
@@ -193,6 +197,9 @@ def registro():
         viejos = {(m.id, m.version): m for vs in _reg["modelos"].values() for m in vs.values()}
         nuevos = {}
         cands = [_modelo_del_repo()]
+        if (REPO / "desafio_3" / "09_Datos_del_Proyecto.json").exists():
+            from nexo.integraciones.desafio_3.panel import modelos
+            cands.extend(modelos(REPO / "desafio_3"))
         for man in (sorted(MODELOS.glob("*/*/modelo.json")) if MODELOS.exists() else []):
             try:
                 cands.append(_modelo_de_carpeta(man.parent))
@@ -201,7 +208,8 @@ def registro():
         for m in cands:
             if m is None or m.faltantes():
                 continue
-            m = viejos.get((m.id, m.version), m)           # conserva lo ya cargado en memoria
+            if m.id != "desafio-3":
+                m = viejos.get((m.id, m.version), m)       # conserva lo ya cargado en memoria
             nuevos.setdefault(m.id, {})[m.version] = m
         _reg.update(firma=f, modelos=nuevos)
         return nuevos
@@ -294,7 +302,12 @@ _candados_lock = threading.Lock()
 
 def candado(nombre) -> threading.Lock:
     """Un candado por (modelo, uso): un modelo no bloquea a otro."""
-    k = (actual().id, nombre)
+    return candado_proyecto(actual().id, nombre)
+
+
+def candado_proyecto(proyecto_id, nombre) -> threading.Lock:
+    """También utilizable antes de que la primera versión entre al catálogo."""
+    k = (proyecto_id, nombre)
     with _candados_lock:
         return _candados.setdefault(k, threading.Lock())
 

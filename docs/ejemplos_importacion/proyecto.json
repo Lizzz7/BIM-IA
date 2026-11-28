@@ -1,0 +1,15 @@
+{
+  "esquema": "nexo-proyecto/1",
+  "inicio": "2026-11-01",
+  "pie": {"gg": 0.1, "ut": 0.05, "igv": 0.18},
+  "partidas": [
+    {"item": "P-01", "desc": "Pintura", "und": "m2", "metrado": 50, "pu": 15}
+  ],
+  "elementos": [
+    {"id": "pared-A", "tipo": "Pared sector A", "nivel": "Nivel 1", "grupo": "Arquitectura"}
+  ],
+  "vinculos": [
+    {"elemento_id": "pared-A", "item": "P-01", "metrado": 50}
+  ],
+  "geometria": []
+}

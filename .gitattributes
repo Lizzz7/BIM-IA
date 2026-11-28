@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Las fuentes del desafío conservan sus bytes, incluso los saltos de línea CSV.
+desafio_3/* -text

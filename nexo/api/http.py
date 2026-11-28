@@ -92,6 +92,14 @@ def auditoria():
     """Se recalcula solo si cambian la versión de datos o los registros. Candado propio por modelo:
     mientras se audita, el resto del servidor (datos, 3D, otros modelos) sigue respondiendo."""
     m = D.actual()
+    if "normalizado" in m.F:
+        from nexo.modulos.importaciones.aplicacion.auditoria import auditar
+        r = auditar(m, D.leer_registros())
+        dec = versiones.decisiones()
+        r["hallazgos"] = [dict(h, decision=dec.get(h["id"])) for h in r["hallazgos"]]
+        return r
+    if m.id == "desafio-3":
+        return {"hallazgos": [], "modelos": {}, "advertencia": "Auditoría oficial en el módulo Control."}
     ult = D.estado() / "escaneo_ultimo.json"
     v = versiones.en_vista()
     clave = (m.version, m.huellas["version_datos"], precios_vigentes.vigentes()["n"]) + (
@@ -132,8 +140,11 @@ def panorama(corte=None):
         x["soles"] += abs(h["impacto_soles"] or 0)
         x["pendientes"] += not (h.get("decision") or {}).get("decision") or (h.get("decision") or {}).get("decision") == "pendiente"
     u = escaneo.ultimo()
-    return {"corte": hoy, "presupuesto": r["presupuesto"], "programado": r["programado"], "valorizado": r["valorizado"],
-            "saldo": r["saldo"], "avance_pct": r["avance_pct"], "programado_pct": r["programado_pct"], "spi": r["spi"],
+    capacidades = {"presupuesto":bool(D.partidas()), "cronograma":bool(D.cronograma().get("actividades")),
+                   "dron": "normalizado" not in D.actual().F}
+    return {"corte": hoy, "modelo": D.actual().resumen(), "capacidades":capacidades,
+            "presupuesto": r["presupuesto"], "programado": r["programado"] if capacidades["cronograma"] else None, "valorizado": r["valorizado"],
+            "saldo": r["saldo"], "avance_pct": r["avance_pct"], "programado_pct": r["programado_pct"] if capacidades["cronograma"] else None, "spi": r["spi"],
             "estado_plazo": r["estado_plazo"], "meses": meses,
             "capitulos": [c for c in r["por_capitulo"] if c["presupuesto"] > 0],
             "dron": u and {"fecha": u["fecha"], "conteo": u["avance"]["conteo"], "avance_pct": u["avance"]["total"]["avance_pct"]},
@@ -234,12 +245,53 @@ def cacheado(nombre, clave, generar):
     return crudo, gz
 
 
-def panel_html():
+def panel_html(lectura=False):
     html = D.PANEL.read_text(encoding="utf-8")
     h = html.lower().find("</head>")                  # tema BIMbo: después del <style> del panel, para sobrescribir solo el aspecto
     if h >= 0:
         html = html[:h] + '<link rel="stylesheet" href="/ia/bimbo.css">\n' + html[h:]
-    inyeccion = '<script src="/ia/nexo_ia.js"></script>\n<script src="/ia/cotizaciones.js"></script>\n<script src="/ia/bimbo_viz.js"></script>\n'
+    # La cookie elige el panel al navegar; cada pestaña fija su contexto para que
+    # cambiar de obra en otra pestaña no desvíe consultas ni registros.
+    contexto = json.dumps({"modelo": D.actual().id, "version": D.actual().version}).replace("<", "\\u003c")
+    fijar = """<script>window.NEXO_CONTEXTO=CONTEXTO;
+(() => { const original=window.fetch.bind(window);
+window.fetch=(input,opciones) => {
+  const url=new URL(input instanceof Request ? input.url : input,location.href);
+  if(url.origin===location.origin && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/importaciones/')){
+    for(const [k,v] of Object.entries(window.NEXO_CONTEXTO))if(!url.searchParams.has(k))url.searchParams.set(k,v);
+    input=input instanceof Request ? new Request(url,input) : url;
+  }
+  return original(input,opciones);
+};
+document.addEventListener('click',event=>{
+  const a=event.target.closest?.('a[href]');if(!a)return;
+  const url=new URL(a.href,location.href);
+  if(url.origin===location.origin && url.pathname.startsWith('/api/')){
+    for(const [k,v] of Object.entries(window.NEXO_CONTEXTO))if(!url.searchParams.has(k))url.searchParams.set(k,v);
+    a.href=url.href;
+  }
+},true);
+})();</script>""".replace("CONTEXTO;", contexto + ";")
+    html = html.replace("<head>", "<head>" + fijar, 1)
+    desafio = D.actual().id == "desafio-3"
+    importado = "normalizado" in D.actual().F
+    if desafio or importado:
+        html = re.sub(r"const CRONO = [^\n]*\nconst SNAP", "const CRONO = null;\nconst SNAP", html, count=1)
+    if importado:
+        html = html.replace("<head>", '<head><script>window.NEXO_PROYECTO_IMPORTADO=true;</script>', 1)
+        html = html.replace("<head>", "<head><script>window.NEXO_SOLO_LECTURA=" + json.dumps(lectura) + ";</script>", 1)
+        html = html.replace('|| !!window.NEXO_PROYECTO_DESAFIO?.lectura;', '|| !!window.NEXO_PROYECTO_DESAFIO?.lectura || !!window.NEXO_SOLO_LECTURA;')
+        html = html.replace('`Revit: ${d.modelo}', '`Proyecto: ${d.modelo}')
+        html = html.replace('${nf(n.cota,2)} m', '${n.cota == null ? "cota no suministrada" : nf(n.cota,2) + " m"}')
+    if desafio:
+        config = json.dumps({"lectura": lectura, "version": D.actual().version})
+        html = html.replace("<head>", '<head><script>window.NEXO_PROYECTO_DESAFIO=' + config + ";</script>", 1)
+    inyeccion = '<script src="/ia/nexo_ia.js"></script>\n<script src="/ia/proyectos.js"></script>\n'
+    inyeccion += '<script src="/ia/importaciones.js"></script>\n'
+    if desafio:
+        inyeccion += '<script src="/ia/proyecto_desafio.js"></script>\n'
+    inyeccion += '<script src="/ia/cotizaciones.js"></script>\n'
+    inyeccion += '<script src="/ia/bimbo_viz.js"></script>\n'
     i = html.lower().rfind("</body>")
     return (html[:i] + inyeccion + html[i:]) if i >= 0 else html + inyeccion
 
@@ -276,7 +328,9 @@ class Manejador(BaseHTTPRequestHandler):
         return "lector", None
 
     def puede_escribir(self):
-        return self.quien()[0] == "ingeniero" and versiones.en_vista() is None
+        m = D.actual()
+        ultima = "normalizado" not in m.F or m.version == sorted(D.registro()[m.id], key=D.clave_version)[-1]
+        return self.quien()[0] == "ingeniero" and versiones.en_vista() is None and ultima
 
     def exigir_escritura(self):
         if versiones.en_vista() is not None:
@@ -300,8 +354,10 @@ class Manejador(BaseHTTPRequestHandler):
         try:
             u = urlparse(self.path)
             self.elegir_modelo(parse_qs(u.query))
-            v = None if u.path.rstrip("/").lower() in ("/entrar", "/salir") or u.path.lower().startswith("/v/") \
+            v = None if D.actual().id == "desafio-3" or u.path.rstrip("/").lower() in ("/entrar", "/salir") or u.path.lower().startswith("/v/") \
                 else self.version_en_vista()
+            if v and "normalizado" in D.actual().F:
+                D.usar(D.actual().id, v["modelo"]["version"])
         except Exception as ex:          # noqa: BLE001
             self._error(ex)
             return
@@ -313,9 +369,16 @@ class Manejador(BaseHTTPRequestHandler):
         return f"{proto}://{self.headers.get('Host') or f'{HOST}:{PUERTO}'}"
 
     def elegir_modelo(self, q):
+        vista = versiones.en_vista()
+        if vista and vista.get("modelo", {}).get("id", "").startswith("p-"):
+            return D.usar(vista["modelo"]["id"], vista["modelo"]["version"])
         ck = self.cookies()
         mid = (q.get("modelo") or [ck.get("nexo_modelo")])[0]
-        ver = (q.get("version") or [ck.get("nexo_version")])[0]
+        ver = (q.get("version") or [ck.get("nexo_version") if mid == ck.get("nexo_modelo") else None])[0]
+        if mid and mid.startswith("p-") and mid not in D.registro():
+            raise LookupError("Proyecto importado inexistente. Seleccione otro proyecto.")
+        if mid and mid.startswith("p-") and ver and ver not in D.registro()[mid]:
+            raise LookupError("Versión importada inexistente.")
         return D.usar(mid, ver or None)
 
     def _cabeceras(self, codigo, tipo, largo, cache="no-store", extra=None):
@@ -346,6 +409,9 @@ class Manejador(BaseHTTPRequestHandler):
         self.wfile.write(cuerpo)
 
     def _error(self, ex):
+        if isinstance(ex, (BrokenPipeError, ConnectionResetError)):
+            self.close_connection = True
+            return  # el navegador cambió de proyecto y canceló la respuesta anterior
         codigo = 403 if isinstance(ex, PermissionError) else 409 if isinstance(ex, FileExistsError) else \
             400 if isinstance(ex, (ValueError, KeyError, zipfile.BadZipFile, json.JSONDecodeError)) else \
             404 if isinstance(ex, LookupError) else 500
@@ -353,9 +419,33 @@ class Manejador(BaseHTTPRequestHandler):
 
     # ---------------- GET
     def do_GET(self):
+        if urlparse(self.path).path == "/ia/bimbo.css":
+            self._enviar(200, (JS.parent / "bimbo.css").read_bytes(), "text/css; charset=utf-8")
+            return
+        from nexo.api.importaciones import atender as importar
+        if importar(self):
+            return
+        if urlparse(self.path).path in ("/entrar", "/salir") and not D.listar():
+            self._get()
+            return
+        if urlparse(self.path).path == "/" and not D.listar():
+            self._enviar(200, ('<!doctype html><html lang="es"><meta charset="utf-8">'
+                              '<title>BIMbo · Proyectos</title><link rel="stylesheet" href="/ia/bimbo.css"><header><h1>BIMbo</h1></header>'
+                              '<main><p>Crea tu primer proyecto e importa IFC, CSV o JSON.</p></main>'
+                              '<script src="/ia/importaciones.js"></script></html>').encode(), "text/html; charset=utf-8")
+            return
+        from nexo.api.desafio import atender
+        if atender(self):
+            return
         self.con_vista(self._get)
 
     def do_POST(self):
+        from nexo.api.importaciones import atender as importar
+        if importar(self):
+            return
+        from nexo.api.desafio import atender
+        if atender(self):
+            return
         self.con_vista(self._post)
 
     def _redirigir(self, cookies=()):
@@ -393,12 +483,26 @@ class Manejador(BaseHTTPRequestHandler):
                 raise LookupError("El enlace no corresponde a ninguna versión compartida.")
             m = self.elegir_modelo(q)
             v = versiones.en_vista()
+            from nexo.api.importados import atender_get as importado_get
+            if importado_get(self, m, ruta):
+                return
+            if "normalizado" in m.F and ruta.startswith("/api/ia/simulacion"):
+                raise ValueError("Simulación no disponible: este proyecto no suministra cronograma ni reglas de ejecución.")
+            from nexo.api.desafio_panel import atender_get
+            if atender_get(self, m, ruta):
+                return
             if ruta in ("", "/index.html"):
                 extra = {}
                 if "modelo" in q:                          # ?modelo=X deja la elección guardada
                     extra["Set-Cookie"] = f"nexo_modelo={m.id}; Path=/; SameSite=Lax; Max-Age=2592000"
-                self._enviar_cache(cacheado("panel", D.PANEL.stat().st_mtime_ns, lambda: panel_html().encode("utf-8")),
-                                   "text/html; charset=utf-8", extra=extra)
+                if m.id == "desafio-3" or "normalizado" in m.F:
+                    self._enviar(200, panel_html(lectura=not self.puede_escribir() or bool(self.cookies().get("nexo_vista"))).encode("utf-8"),
+                                 "text/html; charset=utf-8", extra=extra)
+                else:
+                    self._enviar_cache(cacheado("panel", D.PANEL.stat().st_mtime_ns, lambda: panel_html().encode("utf-8")),
+                                       "text/html; charset=utf-8", extra=extra)
+            elif ruta in ("/ia/proyectos.js", "/ia/proyecto_desafio.js"):
+                self._enviar(200, (JS.parent / ruta.rsplit("/", 1)[1]).read_bytes(), "application/javascript; charset=utf-8")
             elif ruta == "/ia/nexo_ia.js":
                 self._enviar(200, JS.read_bytes(), "application/javascript; charset=utf-8")
             elif ruta == "/ia/bimbo_viz.js":
@@ -538,6 +642,25 @@ class Manejador(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         ruta, q = u.path.rstrip("/").lower(), parse_qs(u.query)
         try:
+            if "normalizado" in D.actual().F:
+                consulta = ruta == "/api/ia/parte" and (self.quien()[0] == "ingeniero" or versiones.en_vista() is not None)
+                if not consulta:
+                    if not self.puede_escribir():
+                        self.close_connection = True
+                    self.exigir_escritura()
+                if ruta.startswith(("/api/ia/escaneo", "/api/ia/simulacion", "/api/revit/")):
+                    self.close_connection = True
+                    raise ValueError("Integración de ejecución no configurada para este proyecto importado. Use el visor y el registro manual.")
+            if D.actual().id == "desafio-3" and ruta not in (
+                    "/api/metrado", "/api/presupuestos/cotizar", "/api/presupuestos/cotizar/confirmar"):
+                self.close_connection = True
+                raise ValueError("Función sin datos compatibles en Desafío 3. Use el registro manual o la auditoría oficial.")
+            if D.actual().id == "desafio-3" and self.cookies().get("nexo_vista"):
+                self.close_connection = True
+                raise PermissionError("Sal de la vista compartida para registrar en el borrador")
+            if D.actual().id == "desafio-3" and self.quien()[0] != "ingeniero":
+                self.close_connection = True
+                raise PermissionError("El lector solo consulta la publicación")
             n = int(self.headers.get("Content-Length") or 0)
             if n < 0:
                 raise ValueError("Longitud de petición no válida.")
@@ -641,6 +764,8 @@ class Manejador(BaseHTTPRequestHandler):
                     self._enviar(200, escaneo.procesar(nube, fecha, nombre, verdad=verdad, rgb=rgb))
             elif ruta == "/api/ia/parte":                # chat del parte diario: registra trabajos o responde de costos
                 texto = str(ped.get("texto", ""))[:2000]
+                if "normalizado" in D.actual().F and not consultas.es_pregunta(texto):
+                    raise ValueError("En este proyecto BIMbo responde consultas. Registre las cantidades explícitas desde Partidas o el visor.")
                 if consultas.es_pregunta(texto):
                     limitar(self.ip())
                     corte = (str(ped.get("corte") or "")[:10] or None)
@@ -661,7 +786,7 @@ class Manejador(BaseHTTPRequestHandler):
 def main():
     modelos = D.listar()
     if not modelos:
-        raise SystemExit("No hay modelos. Define NEXO_REPO=/ruta/a/BIM-IA o publica uno en NEXO_MODELOS.")
+        print("Sin proyectos publicados: use «Importar proyecto» para cargar su primera obra.")
     print(f"Repo (solo lectura): {D.REPO}\nModelos publicados: {D.MODELOS}\nEstado (registros, bitácora, caché): {D.ESTADO}")
     print("Preparando modelos (la primera vez entrena el ML de cada versión vigente)…")
     for mm in modelos:
@@ -674,7 +799,10 @@ def main():
     def precalentar_escaneo():                   # puntos de referencia del modelo (≈5 s por versión)
         for mm in modelos:
             try:
-                D.usar(mm["id"]); escaneo.referencia()
+                D.usar(mm["id"])
+                if "normalizado" in D.actual().F:
+                    continue  # sin supuestos de ejecución ni georreferencia heredados
+                escaneo.referencia()
                 if not ifc_modelo.georef() and mm["id"] == modelos[0]["id"]:     # IFC dejado en el repo: se carga solo
                     for ifc in sorted((D.REPO / "3_Modelo_y_parametros").glob("*.ifc")):
                         print(f"[escaneo] cargando georreferencia desde {ifc.name}…")

@@ -54,6 +54,7 @@ Reglas estrictas:
 - NO inventes ni estimes ningún número, porcentaje, metrado, código ni fecha. Usa únicamente cifras presentes en la evidencia (puedes redondear montos a 2 decimales).
 - No hagas cálculos mentales: usa los montos, conteos ('resumen_partidas'), saldos, desfases y porcentajes ya calculados en la evidencia.
 - Si preguntan por algo ausente en la evidencia (p. ej. aún no hay escaneo de dron o una partida no existe), indícalo con claridad sin inventar datos.
+- Si capacidades.cronograma es falso, no hay programado, desfase, adelanto, atraso ni SPI calculables: no interpretes su ausencia como cero.
 - Si piden listar un grupo grande de partidas (más de 10, p. ej. todas las no ejecutadas), da el conteo y monto exacto de 'resumen_partidas', resume por capítulo/subcapítulo y cita las principales por monto (máximo 8 a 10 partidas) en lugar de copiar decenas de filas.
 - En 'texto': responde directo a la consulta en español técnico claro y conciso, citando montos con 'S/' (p. ej. S/ 12,345.67) y códigos/nombres cuando corresponda.
 - En 'cifras': incluye de 0 a 4 indicadores clave que acompañen la respuesta; 'valor_soles' admite SOLO importes monetarios en soles (S/) tomados de la evidencia (nunca porcentajes, m³, kg, conteos ni SPI)."""
@@ -80,13 +81,14 @@ def responder_determinista(texto, r):
     """Motor determinista base y respaldo cuando no hay LLM o este no supera la verificación."""
     t = _norm(texto)
     cifras, tema = [], "resumen"
-    m = re.search(r"\b(\d{2}(?:\.\d{2}){1,2})\b", texto)
+    item = next((it for it in sorted(D.partidas(), key=len, reverse=True)
+                 if re.search(r"(?<![\w./-])" + re.escape(it) + r"(?![\w./-])", texto, re.I)), None)
     caps = {k: _norm(v) for k, v in (D.datos_base().get("capitulos") or {}).items() if len(k) == 2}
     puntaje = {k: sum(w in t for w in v.split() if len(w) > 4) for k, v in caps.items()}
-    cap = max(puntaje, key=lambda k: (puntaje[k], -int(k))) if puntaje and max(puntaje.values()) else None
-    if m and m.group(1) in D.partidas():
+    cap = min(puntaje, key=lambda k: (-puntaje[k], k)) if puntaje and max(puntaje.values()) else None
+    if item:
         tema = "partida"
-        it, p = m.group(1), D.partidas()[m.group(1)]
+        it, p = item, D.partidas()[item]
         ej = sum(q for f, _, i, q in costos.movimientos() if i == it and f <= r["corte"])
         txt = (f"Partida {it} {p['desc'].lower()}: contrato {p['metrado']:,.2f} {p['und']} × {_s(p['pu'])} = {_s(p['metrado'] * p['pu'])}. "
                f"Ejecutado al {r['corte']}: {ej:,.2f} {p['und']} ({_s(ej * p['pu'])}); saldo {p['metrado'] - ej:,.2f} {p['und']} "
@@ -113,11 +115,13 @@ def responder_determinista(texto, r):
         txt = (f"Al {r['corte']} se programó {_s(r['programado'])} ({r['programado_pct']} %) y se valorizó {_s(r['valorizado'])} "
                f"({r['avance_pct']} %): SPI {r['spi'] if r['spi'] is not None else '—'}, {r['estado_plazo'] or 'sin programado aún'}.")
         cifras = [("Programado", r["programado"]), ("Valorizado", r["valorizado"])]
+        if not D.cronograma().get("actividades"):
+            txt, cifras = "No se suministró cronograma. No se puede calcular SPI ni concluir atraso.", []
     elif re.search(r"presupuest|total|costo directo|igv|utilidad|gastos generales|contrato", t) and not re.search(r"\bmes\b", t):
         tema = "presupuesto"
         b = r["presupuesto"]
         txt = (f"Presupuesto: costo directo {_s(b['cd'])} + gastos generales {_s(b['gg'])} + utilidad {_s(b['ut'])} = {_s(b['subtotal'])}; "
-               f"+ IGV {_s(b['igv'])} = {_s(b['bruta'])}. {r['modelo']['pct_modelo']} % del costo directo sale de elementos del modelo de Revit.")
+                f"+ IGV {_s(b['igv'])} = {_s(b['bruta'])}. {r['modelo']['pct_modelo']} % del costo directo está vinculado a elementos del proyecto.")
         cifras = [("Costo directo", b["cd"]), ("Total con IGV", b["bruta"])]
     elif cap:
         tema = "capitulo"
@@ -258,6 +262,11 @@ def _armar_evidencia(texto, r, auditoria=None):
         "por_subcapitulo": por_subcap,
         "partidas": partidas_ev,
     }
+    evidencia["capacidades"] = {"cronograma":bool(D.cronograma().get("actividades")),
+                                "dron":r["dron"] is not None}
+    if not evidencia["capacidades"]["cronograma"]:
+        for k in ("programado_cd","programado_pct","desfase_vs_programado_cd","atraso_cd","adelanto_cd"):
+            evidencia["avance_acumulado"][k] = None
 
     montos_soles = {0.0, sin_iniciar_soles, en_ejecucion_saldo_soles, *montos_extra}
 
@@ -316,12 +325,23 @@ def _monto_respaldado(val, montos_soles):
 def responder(texto, corte=None, escaneo_ultimo=None, auditoria=None, usar_llm=True, forzar=False):
     r = costos.resumen(corte, escaneo_ultimo=escaneo_ultimo, auditoria=auditoria)
     base = responder_determinista(texto, r)
+    if D.datos_base().get("capacidades", {}).get("presupuesto") is False:
+        return {**base, "texto":"No se suministró presupuesto para este proyecto.", "cifras":[]}
+    if base["tema"] == "plazo" and not D.cronograma().get("actividades"):
+        return base
     if not (usar_llm and llm.disponible()):
         return base
 
     evidencia, montos_soles, montos_extra = _armar_evidencia(texto, r, auditoria=auditoria)
+    return redactar_con_evidencia(texto, base, evidencia, montos_soles, montos_extra, forzar)
+
+
+def redactar_con_evidencia(texto, base, evidencia, montos_soles, montos_extra=(), forzar=False):
+    """La misma verificación LLM para adaptadores que ya tienen una fotografía autorizada."""
+    if not llm.disponible():
+        return base
     huella_ev = bitacora.huella(evidencia)
-    clave_cache = (D.actual().id, D.huellas()["version_datos"], r["corte"], huella_ev,
+    clave_cache = (D.actual().id, D.huellas()["version_datos"], base["corte"], huella_ev,
                    llm.PROVEEDOR, llm.MODELO, id(llm._chat), _norm(texto).strip())
     with _cache_lock:
         if not forzar and clave_cache in _cache:
@@ -345,13 +365,15 @@ def responder(texto, corte=None, escaneo_ultimo=None, auditoria=None, usar_llm=T
                 "verificacion": ver_fallo, "ms": meta.get("ms"), "intentos": meta.get("intentos")}
 
     ver = verificar(obj["texto"], evidencia, montos_extra)
+    if not ver["ok"]:
+        return {**base, "origen":"costos determinista (cifras sin respaldo)", "verificacion":ver}
     cifras_limpias = [{"etiqueta": c["etiqueta"], "valor": round(float(c["valor_soles"]), 2)}
                       for c in obj["cifras"] if _monto_respaldado(float(c["valor_soles"]), montos_soles)][:4]
     out = {
         "tipo": "consulta",
         "tema": obj["tema"],
         "texto": obj["texto"],
-        "corte": r["corte"],
+        "corte": base["corte"],
         "cifras": cifras_limpias,
         "origen": "llm",
         "proveedor": meta.get("proveedor"),

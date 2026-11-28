@@ -28,8 +28,9 @@ def main():
                 errores=[]
                 page.on("pageerror",lambda err:errores.append(str(err)))
                 page.goto(f"http://127.0.0.1:{servidor.server_port}/")
-                page.wait_for_function("S.geo !== null",timeout=60000)
-                for seccion in ("inicio","visor","partidas","parte","cronograma","control","config","valorizaciones"):
+                page.wait_for_function("typeof S !== 'undefined' && S.geo !== null",timeout=60000)
+                page.wait_for_selector('[data-pag="dron"]')
+                for seccion in ("inicio","visor","partidas","parte","dron","cronograma","control","config","valorizaciones"):
                     page.locator(f'[data-pag="{seccion}"]').click()
                     assert page.locator(f"#pag-{seccion}").is_visible()
                 page.wait_for_selector("#apuRevision")
@@ -58,12 +59,12 @@ def main():
                 }""")
                 assert congelado
                 # La sección dron conserva carga IFC, simulación y acceso al historial.
-                page.locator('[data-pag="parte"]').click()
+                page.locator('[data-pag="dron"]').click()
                 page.wait_for_selector("#iaDron",timeout=60000)
                 assert page.locator("#iaDron").is_visible()
                 assert not errores,errores
                 b.close()
-                print("OK Chromium: ocho secciones, cotización documentada, revisión, comparación, PU congelados y módulo dron.")
+                print("OK Chromium: nueve secciones BIMbo, cotización, revisión, comparación, PU congelados y pestaña dron.")
         finally:
             servidor.shutdown();servidor.server_close();hilo.join()
 

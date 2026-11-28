@@ -4,19 +4,6 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"]/g,c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const sol = n => "S/ " + Number(n).toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
-  // El registro manual del panel conserva su API; solo incorpora identidad de reintento.
-  const apiPanel = window.api, pendientes = new Map();
-  if(apiPanel) window.api = async function(ruta, opciones){
-    let clave, op=opciones;
-    if(ruta==="/api/metrado" && opciones?.body){
-      const body=JSON.parse(opciones.body);
-      if(!body.simular){
-        clave=opciones.body;if(!pendientes.has(clave))pendientes.set(clave,crypto.randomUUID());
-        op={...opciones,body:JSON.stringify({...body,request_id:pendientes.get(clave)})};
-      }
-    }
-    const r=await apiPanel(ruta,op);if(clave)pendientes.delete(clave);return r;
-  };
   async function api(ruta, datos){
     const r = await fetch(ruta,datos ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)} : {});
     const d = await r.json(); if(!r.ok || d.ok === false) throw Error(d.error || "Solicitud no válida"); return d;
@@ -44,6 +31,10 @@
     if($("#apuRevision")) return;
     const pag=$("#pag-valorizaciones");if(!pag)return;
     const box=document.createElement("section");box.id="apuRevision";box.className="card";box.style.marginBottom="14px";
+    if(window.NEXO_PROYECTO_DESAFIO && LECTURA){
+      box.innerHTML="<h3>Cotizaciones y variaciones del presupuesto</h3><p class='nota'>Solo lectura: consulte las variaciones y APU publicados. Las propuestas de trabajo son del ingeniero.</p>";
+      pag.prepend(box);return;
+    }
     box.innerHTML=`<h3>Cotizaciones y variaciones del presupuesto</h3><p class="nota">Revisiones propuestas: no modifican el presupuesto vigente ni documentos cerrados. No son ahorros comprobados.</p>
       <div id="apuMensaje" role="status"></div><details><summary>Actualizar una cotización documentada</summary>
       <div class="fila"><label>Material <select class="inp" id="apuRecurso"></select></label><label>Precio cotizado <input class="inp" id="apuPrecio" type="number" min="0" step="any"></label>
@@ -55,6 +46,11 @@
       <details style="margin-top:14px"><summary>Comparar versiones y explicar recursos APU</summary><div class="fila">
       <label>Base <select class="inp" id="apuBase"></select></label><label>Nueva <select class="inp" id="apuNueva"></select></label><button class="btn" id="apuComparar">Comparar</button></div><div id="apuComparacion"></div></details>`;
     pag.prepend(box);
+    if(window.NEXO_PROYECTO_DESAFIO){
+      const aviso=document.createElement("p");aviso.className="nota";
+      aviso.textContent="Recursos por APU, sin fusionar especificaciones. No se cotiza cemento sin consumo desagregado ni MO sin recalcular herramientas. Las revisiones no alteran los precios oficiales.";
+      box.querySelector("h3").after(aviso);
+    }
     try{
       const [cat,rec]=await Promise.all([api("/api/presupuestos"),api("/api/presupuestos/recursos")]);
       if(!box.isConnected)return;
