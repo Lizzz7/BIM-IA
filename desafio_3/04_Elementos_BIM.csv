@@ -1,0 +1,521 @@
+﻿id,version,especialidad,familia,nivel,departamento,tipo,x1_m,y1_m,z1_m,x2_m,y2_m,z2_m,longitud_m,ancho_m,altura_m,espesor_m,area_bruta_m2,area_huecos_m2,cantidad,unidad_cantidad,id_anfitrion,material,origen
+C-N1-A1,V01,EST,Columna,1,,C-01,0.25,0.25,0,0.25,0.25,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-A2,V01,EST,Columna,1,,C-01,0.25,6,0,0.25,6,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-A3,V01,EST,Columna,1,,C-01,0.25,12,0,0.25,12,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-A4,V01,EST,Columna,1,,C-01,0.25,18,0,0.25,18,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-A5,V01,EST,Columna,1,,C-01,0.25,23.75,0,0.25,23.75,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-B1,V01,EST,Columna,1,,C-01,5,0.25,0,5,0.25,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-B2,V01,EST,Columna,1,,C-01,5,6,0,5,6,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-B3,V01,EST,Columna,1,,C-01,5,12,0,5,12,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-B4,V01,EST,Columna,1,,C-01,5,18,0,5,18,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-B5,V01,EST,Columna,1,,C-01,5,23.75,0,5,23.75,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-C1,V01,EST,Columna,1,,C-01,10,0.25,0,10,0.25,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-C2,V01,EST,Columna,1,,C-01,10,6,0,10,6,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-C3,V01,EST,Columna,1,,C-01,10,12,0,10,12,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-C4,V01,EST,Columna,1,,C-01,10,18,0,10,18,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-C5,V01,EST,Columna,1,,C-01,10,23.75,0,10,23.75,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-D1,V01,EST,Columna,1,,C-01,14.75,0.25,0,14.75,0.25,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-D2,V01,EST,Columna,1,,C-01,14.75,6,0,14.75,6,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-D3,V01,EST,Columna,1,,C-01,14.75,12,0,14.75,12,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-D4,V01,EST,Columna,1,,C-01,14.75,18,0,14.75,18,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N1-D5,V01,EST,Columna,1,,C-01,14.75,23.75,0,14.75,23.75,2.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-A1-B1,V01,EST,Viga X,1,,V-01,0.25,0.25,3,5,0.25,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-B1-C1,V01,EST,Viga X,1,,V-01,5,0.25,3,10,0.25,3,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-C1-D1,V01,EST,Viga X,1,,V-01,10,0.25,3,14.75,0.25,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-A2-B2,V01,EST,Viga X,1,,V-01,0.25,6,3,5,6,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-B2-C2,V01,EST,Viga X,1,,V-01,5,6,3,10,6,3,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-C2-D2,V01,EST,Viga X,1,,V-01,10,6,3,14.75,6,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-A3-B3,V01,EST,Viga X,1,,V-01,0.25,12,3,5,12,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-C3-D3,V01,EST,Viga X,1,,V-01,10,12,3,14.75,12,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-A4-B4,V01,EST,Viga X,1,,V-01,0.25,18,3,5,18,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-C4-D4,V01,EST,Viga X,1,,V-01,10,18,3,14.75,18,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-A5-B5,V01,EST,Viga X,1,,V-01,0.25,23.75,3,5,23.75,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-B5-C5,V01,EST,Viga X,1,,V-01,5,23.75,3,10,23.75,3,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N1-C5-D5,V01,EST,Viga X,1,,V-01,10,23.75,3,14.75,23.75,3,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-A1-A2,V01,EST,Viga Y,1,,V-01,0.25,0.25,3,0.25,6,3,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-A2-A3,V01,EST,Viga Y,1,,V-01,0.25,6,3,0.25,12,3,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-A3-A4,V01,EST,Viga Y,1,,V-01,0.25,12,3,0.25,18,3,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-A4-A5,V01,EST,Viga Y,1,,V-01,0.25,18,3,0.25,23.75,3,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-B1-B2,V01,EST,Viga Y,1,,V-01,5,0.25,3,5,6,3,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-B2-B3,V01,EST,Viga Y,1,,V-01,5,6,3,5,12,3,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-B3-B4,V01,EST,Viga Y,1,,V-01,5,12,3,5,18,3,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-B4-B5,V01,EST,Viga Y,1,,V-01,5,18,3,5,23.75,3,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-C1-C2,V01,EST,Viga Y,1,,V-01,10,0.25,3,10,6,3,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-C2-C3,V01,EST,Viga Y,1,,V-01,10,6,3,10,12,3,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-C3-C4,V01,EST,Viga Y,1,,V-01,10,12,3,10,18,3,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-C4-C5,V01,EST,Viga Y,1,,V-01,10,18,3,10,23.75,3,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-D1-D2,V01,EST,Viga Y,1,,V-01,14.75,0.25,3,14.75,6,3,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-D2-D3,V01,EST,Viga Y,1,,V-01,14.75,6,3,14.75,12,3,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-D3-D4,V01,EST,Viga Y,1,,V-01,14.75,12,3,14.75,18,3,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N1-D4-D5,V01,EST,Viga Y,1,,V-01,14.75,18,3,14.75,23.75,3,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+L-N1,V01,EST,Losa,1,,L-01,,,3,,,,24,15,,0.2,360,17.2,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+N1-D01-M01,V01,ARQ,Muro exterior,1,D01,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N1-D01-M02,V01,ARQ,Muro exterior,1,D01,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N1-D01-D01,V01,ARQ,Puerta,1,D01,,,,,,,,,0.9,2.1,,,,1,und.,N1-D01-M01,Madera,Muestra sintética PDF D3 p. 8
+N1-D01-W01,V01,ARQ,Ventana,1,D01,,,,,,,,,1.5,1.2,,,,,,N1-D01-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N1-D01-P01,V01,ARQ,Piso sala-comedor,1,D01,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N1-D01-P02,V01,ARQ,Piso dormitorio,1,D01,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N1-D01-S01,V01,SAN,"Agua fría ½""",1,D01,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D01-S02,V01,SAN,"Agua fría ¾""",1,D01,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D01-S03,V01,SAN,"Desagüe 2""",1,D01,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D01-S04,V01,SAN,"Desagüe 4""",1,D01,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D01-S05,V01,SAN,Inodoro,1,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D01-S06,V01,SAN,Lavatorio,1,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D01-S07,V01,SAN,Lavadero de cocina,1,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D01-S08,V01,SAN,Ducha,1,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D01-E01,V01,ELE,Salida de alumbrado,1,D01,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D01-E02,V01,ELE,Salida de tomacorriente,1,D01,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D01-E03,V01,ELE,Salida de interruptor,1,D01,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D01-E04,V01,ELE,Tablero de distribución,1,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D01-E05,V01,ELE,Luminaria LED,1,D01,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N1-D01-E06,V01,ELE,Salida de comunicaciones,1,D01,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D02-M01,V01,ARQ,Muro exterior,1,D02,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N1-D02-M02,V01,ARQ,Muro exterior,1,D02,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N1-D02-D01,V01,ARQ,Puerta,1,D02,,,,,,,,,0.9,2.1,,,,1,und.,N1-D02-M01,Madera,Muestra sintética PDF D3 p. 8
+N1-D02-W01,V01,ARQ,Ventana,1,D02,,,,,,,,,1.5,1.2,,,,,,N1-D02-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N1-D02-P01,V01,ARQ,Piso sala-comedor,1,D02,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N1-D02-P02,V01,ARQ,Piso dormitorio,1,D02,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N1-D02-S01,V01,SAN,"Agua fría ½""",1,D02,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D02-S02,V01,SAN,"Agua fría ¾""",1,D02,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D02-S03,V01,SAN,"Desagüe 2""",1,D02,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D02-S04,V01,SAN,"Desagüe 4""",1,D02,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D02-S05,V01,SAN,Inodoro,1,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D02-S06,V01,SAN,Lavatorio,1,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D02-S07,V01,SAN,Lavadero de cocina,1,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D02-S08,V01,SAN,Ducha,1,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D02-E01,V01,ELE,Salida de alumbrado,1,D02,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D02-E02,V01,ELE,Salida de tomacorriente,1,D02,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D02-E03,V01,ELE,Salida de interruptor,1,D02,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D02-E04,V01,ELE,Tablero de distribución,1,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D02-E05,V01,ELE,Luminaria LED,1,D02,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N1-D02-E06,V01,ELE,Salida de comunicaciones,1,D02,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D03-M01,V01,ARQ,Muro exterior,1,D03,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N1-D03-M02,V01,ARQ,Muro exterior,1,D03,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N1-D03-D01,V01,ARQ,Puerta,1,D03,,,,,,,,,0.9,2.1,,,,1,und.,N1-D03-M01,Madera,Muestra sintética PDF D3 p. 8
+N1-D03-W01,V01,ARQ,Ventana,1,D03,,,,,,,,,1.5,1.2,,,,,,N1-D03-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N1-D03-P01,V01,ARQ,Piso sala-comedor,1,D03,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N1-D03-P02,V01,ARQ,Piso dormitorio,1,D03,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N1-D03-S01,V01,SAN,"Agua fría ½""",1,D03,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D03-S02,V01,SAN,"Agua fría ¾""",1,D03,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D03-S03,V01,SAN,"Desagüe 2""",1,D03,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D03-S04,V01,SAN,"Desagüe 4""",1,D03,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D03-S05,V01,SAN,Inodoro,1,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D03-S06,V01,SAN,Lavatorio,1,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D03-S07,V01,SAN,Lavadero de cocina,1,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D03-S08,V01,SAN,Ducha,1,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D03-E01,V01,ELE,Salida de alumbrado,1,D03,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D03-E02,V01,ELE,Salida de tomacorriente,1,D03,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D03-E03,V01,ELE,Salida de interruptor,1,D03,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D03-E04,V01,ELE,Tablero de distribución,1,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D03-E05,V01,ELE,Luminaria LED,1,D03,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N1-D03-E06,V01,ELE,Salida de comunicaciones,1,D03,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D04-M01,V01,ARQ,Muro exterior,1,D04,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N1-D04-M02,V01,ARQ,Muro exterior,1,D04,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N1-D04-D01,V01,ARQ,Puerta,1,D04,,,,,,,,,0.9,2.1,,,,1,und.,N1-D04-M01,Madera,Muestra sintética PDF D3 p. 8
+N1-D04-W01,V01,ARQ,Ventana,1,D04,,,,,,,,,1.5,1.2,,,,,,N1-D04-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N1-D04-P01,V01,ARQ,Piso sala-comedor,1,D04,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N1-D04-P02,V01,ARQ,Piso dormitorio,1,D04,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N1-D04-S01,V01,SAN,"Agua fría ½""",1,D04,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D04-S02,V01,SAN,"Agua fría ¾""",1,D04,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D04-S03,V01,SAN,"Desagüe 2""",1,D04,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D04-S04,V01,SAN,"Desagüe 4""",1,D04,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N1-D04-S05,V01,SAN,Inodoro,1,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D04-S06,V01,SAN,Lavatorio,1,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D04-S07,V01,SAN,Lavadero de cocina,1,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D04-S08,V01,SAN,Ducha,1,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D04-E01,V01,ELE,Salida de alumbrado,1,D04,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D04-E02,V01,ELE,Salida de tomacorriente,1,D04,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D04-E03,V01,ELE,Salida de interruptor,1,D04,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N1-D04-E04,V01,ELE,Tablero de distribución,1,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N1-D04-E05,V01,ELE,Luminaria LED,1,D04,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N1-D04-E06,V01,ELE,Salida de comunicaciones,1,D04,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+C-N2-A1,V01,EST,Columna,2,,C-01,0.25,0.25,3,0.25,0.25,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-A2,V01,EST,Columna,2,,C-01,0.25,6,3,0.25,6,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-A3,V01,EST,Columna,2,,C-01,0.25,12,3,0.25,12,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-A4,V01,EST,Columna,2,,C-01,0.25,18,3,0.25,18,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-A5,V01,EST,Columna,2,,C-01,0.25,23.75,3,0.25,23.75,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-B1,V01,EST,Columna,2,,C-01,5,0.25,3,5,0.25,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-B2,V01,EST,Columna,2,,C-01,5,6,3,5,6,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-B3,V01,EST,Columna,2,,C-01,5,12,3,5,12,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-B4,V01,EST,Columna,2,,C-01,5,18,3,5,18,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-B5,V01,EST,Columna,2,,C-01,5,23.75,3,5,23.75,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-C1,V01,EST,Columna,2,,C-01,10,0.25,3,10,0.25,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-C2,V01,EST,Columna,2,,C-01,10,6,3,10,6,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-C3,V01,EST,Columna,2,,C-01,10,12,3,10,12,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-C4,V01,EST,Columna,2,,C-01,10,18,3,10,18,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-C5,V01,EST,Columna,2,,C-01,10,23.75,3,10,23.75,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-D1,V01,EST,Columna,2,,C-01,14.75,0.25,3,14.75,0.25,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-D2,V01,EST,Columna,2,,C-01,14.75,6,3,14.75,6,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-D3,V01,EST,Columna,2,,C-01,14.75,12,3,14.75,12,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-D4,V01,EST,Columna,2,,C-01,14.75,18,3,14.75,18,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N2-D5,V01,EST,Columna,2,,C-01,14.75,23.75,3,14.75,23.75,5.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-A1-B1,V01,EST,Viga X,2,,V-01,0.25,0.25,6,5,0.25,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-B1-C1,V01,EST,Viga X,2,,V-01,5,0.25,6,10,0.25,6,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-C1-D1,V01,EST,Viga X,2,,V-01,10,0.25,6,14.75,0.25,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-A2-B2,V01,EST,Viga X,2,,V-01,0.25,6,6,5,6,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-B2-C2,V01,EST,Viga X,2,,V-01,5,6,6,10,6,6,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-C2-D2,V01,EST,Viga X,2,,V-01,10,6,6,14.75,6,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-A3-B3,V01,EST,Viga X,2,,V-01,0.25,12,6,5,12,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-C3-D3,V01,EST,Viga X,2,,V-01,10,12,6,14.75,12,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-A4-B4,V01,EST,Viga X,2,,V-01,0.25,18,6,5,18,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-C4-D4,V01,EST,Viga X,2,,V-01,10,18,6,14.75,18,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-A5-B5,V01,EST,Viga X,2,,V-01,0.25,23.75,6,5,23.75,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-B5-C5,V01,EST,Viga X,2,,V-01,5,23.75,6,10,23.75,6,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N2-C5-D5,V01,EST,Viga X,2,,V-01,10,23.75,6,14.75,23.75,6,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-A1-A2,V01,EST,Viga Y,2,,V-01,0.25,0.25,6,0.25,6,6,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-A2-A3,V01,EST,Viga Y,2,,V-01,0.25,6,6,0.25,12,6,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-A3-A4,V01,EST,Viga Y,2,,V-01,0.25,12,6,0.25,18,6,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-A4-A5,V01,EST,Viga Y,2,,V-01,0.25,18,6,0.25,23.75,6,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-B1-B2,V01,EST,Viga Y,2,,V-01,5,0.25,6,5,6,6,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-B2-B3,V01,EST,Viga Y,2,,V-01,5,6,6,5,12,6,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-B3-B4,V01,EST,Viga Y,2,,V-01,5,12,6,5,18,6,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-B4-B5,V01,EST,Viga Y,2,,V-01,5,18,6,5,23.75,6,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-C1-C2,V01,EST,Viga Y,2,,V-01,10,0.25,6,10,6,6,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-C2-C3,V01,EST,Viga Y,2,,V-01,10,6,6,10,12,6,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-C3-C4,V01,EST,Viga Y,2,,V-01,10,12,6,10,18,6,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-C4-C5,V01,EST,Viga Y,2,,V-01,10,18,6,10,23.75,6,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-D1-D2,V01,EST,Viga Y,2,,V-01,14.75,0.25,6,14.75,6,6,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-D2-D3,V01,EST,Viga Y,2,,V-01,14.75,6,6,14.75,12,6,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-D3-D4,V01,EST,Viga Y,2,,V-01,14.75,12,6,14.75,18,6,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N2-D4-D5,V01,EST,Viga Y,2,,V-01,14.75,18,6,14.75,23.75,6,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+L-N2,V01,EST,Losa,2,,L-01,,,6,,,,24,15,,0.2,360,17.2,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+N2-D01-M01,V01,ARQ,Muro exterior,2,D01,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N2-D01-M02,V01,ARQ,Muro exterior,2,D01,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N2-D01-D01,V01,ARQ,Puerta,2,D01,,,,,,,,,0.9,2.1,,,,1,und.,N2-D01-M01,Madera,Muestra sintética PDF D3 p. 8
+N2-D01-W01,V01,ARQ,Ventana,2,D01,,,,,,,,,1.5,1.2,,,,,,N2-D01-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N2-D01-P01,V01,ARQ,Piso sala-comedor,2,D01,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N2-D01-P02,V01,ARQ,Piso dormitorio,2,D01,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N2-D01-S01,V01,SAN,"Agua fría ½""",2,D01,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D01-S02,V01,SAN,"Agua fría ¾""",2,D01,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D01-S03,V01,SAN,"Desagüe 2""",2,D01,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D01-S04,V01,SAN,"Desagüe 4""",2,D01,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D01-S05,V01,SAN,Inodoro,2,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D01-S06,V01,SAN,Lavatorio,2,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D01-S07,V01,SAN,Lavadero de cocina,2,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D01-S08,V01,SAN,Ducha,2,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D01-E01,V01,ELE,Salida de alumbrado,2,D01,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D01-E02,V01,ELE,Salida de tomacorriente,2,D01,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D01-E03,V01,ELE,Salida de interruptor,2,D01,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D01-E04,V01,ELE,Tablero de distribución,2,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D01-E05,V01,ELE,Luminaria LED,2,D01,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N2-D01-E06,V01,ELE,Salida de comunicaciones,2,D01,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D02-M01,V01,ARQ,Muro exterior,2,D02,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N2-D02-M02,V01,ARQ,Muro exterior,2,D02,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N2-D02-D01,V01,ARQ,Puerta,2,D02,,,,,,,,,0.9,2.1,,,,1,und.,N2-D02-M01,Madera,Muestra sintética PDF D3 p. 8
+N2-D02-W01,V01,ARQ,Ventana,2,D02,,,,,,,,,1.5,1.2,,,,,,N2-D02-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N2-D02-P01,V01,ARQ,Piso sala-comedor,2,D02,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N2-D02-P02,V01,ARQ,Piso dormitorio,2,D02,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N2-D02-S01,V01,SAN,"Agua fría ½""",2,D02,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D02-S02,V01,SAN,"Agua fría ¾""",2,D02,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D02-S03,V01,SAN,"Desagüe 2""",2,D02,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D02-S04,V01,SAN,"Desagüe 4""",2,D02,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D02-S05,V01,SAN,Inodoro,2,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D02-S06,V01,SAN,Lavatorio,2,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D02-S07,V01,SAN,Lavadero de cocina,2,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D02-S08,V01,SAN,Ducha,2,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D02-E01,V01,ELE,Salida de alumbrado,2,D02,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D02-E02,V01,ELE,Salida de tomacorriente,2,D02,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D02-E03,V01,ELE,Salida de interruptor,2,D02,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D02-E04,V01,ELE,Tablero de distribución,2,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D02-E05,V01,ELE,Luminaria LED,2,D02,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N2-D02-E06,V01,ELE,Salida de comunicaciones,2,D02,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D03-M01,V01,ARQ,Muro exterior,2,D03,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N2-D03-M02,V01,ARQ,Muro exterior,2,D03,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N2-D03-D01,V01,ARQ,Puerta,2,D03,,,,,,,,,0.9,2.1,,,,1,und.,N2-D03-M01,Madera,Muestra sintética PDF D3 p. 8
+N2-D03-W01,V01,ARQ,Ventana,2,D03,,,,,,,,,1.5,1.2,,,,,,N2-D03-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N2-D03-P01,V01,ARQ,Piso sala-comedor,2,D03,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N2-D03-P02,V01,ARQ,Piso dormitorio,2,D03,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N2-D03-S01,V01,SAN,"Agua fría ½""",2,D03,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D03-S02,V01,SAN,"Agua fría ¾""",2,D03,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D03-S03,V01,SAN,"Desagüe 2""",2,D03,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D03-S04,V01,SAN,"Desagüe 4""",2,D03,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D03-S05,V01,SAN,Inodoro,2,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D03-S06,V01,SAN,Lavatorio,2,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D03-S07,V01,SAN,Lavadero de cocina,2,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D03-S08,V01,SAN,Ducha,2,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D03-E01,V01,ELE,Salida de alumbrado,2,D03,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D03-E02,V01,ELE,Salida de tomacorriente,2,D03,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D03-E03,V01,ELE,Salida de interruptor,2,D03,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D03-E04,V01,ELE,Tablero de distribución,2,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D03-E05,V01,ELE,Luminaria LED,2,D03,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N2-D03-E06,V01,ELE,Salida de comunicaciones,2,D03,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D04-M01,V01,ARQ,Muro exterior,2,D04,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N2-D04-M02,V01,ARQ,Muro exterior,2,D04,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N2-D04-D01,V01,ARQ,Puerta,2,D04,,,,,,,,,0.9,2.1,,,,1,und.,N2-D04-M01,Madera,Muestra sintética PDF D3 p. 8
+N2-D04-W01,V01,ARQ,Ventana,2,D04,,,,,,,,,1.5,1.2,,,,,,N2-D04-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N2-D04-P01,V01,ARQ,Piso sala-comedor,2,D04,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N2-D04-P02,V01,ARQ,Piso dormitorio,2,D04,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N2-D04-S01,V01,SAN,"Agua fría ½""",2,D04,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D04-S02,V01,SAN,"Agua fría ¾""",2,D04,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D04-S03,V01,SAN,"Desagüe 2""",2,D04,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D04-S04,V01,SAN,"Desagüe 4""",2,D04,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N2-D04-S05,V01,SAN,Inodoro,2,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D04-S06,V01,SAN,Lavatorio,2,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D04-S07,V01,SAN,Lavadero de cocina,2,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D04-S08,V01,SAN,Ducha,2,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D04-E01,V01,ELE,Salida de alumbrado,2,D04,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D04-E02,V01,ELE,Salida de tomacorriente,2,D04,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D04-E03,V01,ELE,Salida de interruptor,2,D04,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N2-D04-E04,V01,ELE,Tablero de distribución,2,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N2-D04-E05,V01,ELE,Luminaria LED,2,D04,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N2-D04-E06,V01,ELE,Salida de comunicaciones,2,D04,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+C-N3-A1,V01,EST,Columna,3,,C-01,0.25,0.25,6,0.25,0.25,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-A2,V01,EST,Columna,3,,C-01,0.25,6,6,0.25,6,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-A3,V01,EST,Columna,3,,C-01,0.25,12,6,0.25,12,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-A4,V01,EST,Columna,3,,C-01,0.25,18,6,0.25,18,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-A5,V01,EST,Columna,3,,C-01,0.25,23.75,6,0.25,23.75,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-B1,V01,EST,Columna,3,,C-01,5,0.25,6,5,0.25,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-B2,V01,EST,Columna,3,,C-01,5,6,6,5,6,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-B3,V01,EST,Columna,3,,C-01,5,12,6,5,12,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-B4,V01,EST,Columna,3,,C-01,5,18,6,5,18,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-B5,V01,EST,Columna,3,,C-01,5,23.75,6,5,23.75,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-C1,V01,EST,Columna,3,,C-01,10,0.25,6,10,0.25,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-C2,V01,EST,Columna,3,,C-01,10,6,6,10,6,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-C3,V01,EST,Columna,3,,C-01,10,12,6,10,12,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-C4,V01,EST,Columna,3,,C-01,10,18,6,10,18,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-C5,V01,EST,Columna,3,,C-01,10,23.75,6,10,23.75,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-D1,V01,EST,Columna,3,,C-01,14.75,0.25,6,14.75,0.25,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-D2,V01,EST,Columna,3,,C-01,14.75,6,6,14.75,6,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-D3,V01,EST,Columna,3,,C-01,14.75,12,6,14.75,12,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-D4,V01,EST,Columna,3,,C-01,14.75,18,6,14.75,18,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N3-D5,V01,EST,Columna,3,,C-01,14.75,23.75,6,14.75,23.75,8.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-A1-B1,V01,EST,Viga X,3,,V-01,0.25,0.25,9,5,0.25,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-B1-C1,V01,EST,Viga X,3,,V-01,5,0.25,9,10,0.25,9,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-C1-D1,V01,EST,Viga X,3,,V-01,10,0.25,9,14.75,0.25,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-A2-B2,V01,EST,Viga X,3,,V-01,0.25,6,9,5,6,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-B2-C2,V01,EST,Viga X,3,,V-01,5,6,9,10,6,9,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-C2-D2,V01,EST,Viga X,3,,V-01,10,6,9,14.75,6,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-A3-B3,V01,EST,Viga X,3,,V-01,0.25,12,9,5,12,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-C3-D3,V01,EST,Viga X,3,,V-01,10,12,9,14.75,12,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-A4-B4,V01,EST,Viga X,3,,V-01,0.25,18,9,5,18,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-C4-D4,V01,EST,Viga X,3,,V-01,10,18,9,14.75,18,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-A5-B5,V01,EST,Viga X,3,,V-01,0.25,23.75,9,5,23.75,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-B5-C5,V01,EST,Viga X,3,,V-01,5,23.75,9,10,23.75,9,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N3-C5-D5,V01,EST,Viga X,3,,V-01,10,23.75,9,14.75,23.75,9,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-A1-A2,V01,EST,Viga Y,3,,V-01,0.25,0.25,9,0.25,6,9,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-A2-A3,V01,EST,Viga Y,3,,V-01,0.25,6,9,0.25,12,9,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-A3-A4,V01,EST,Viga Y,3,,V-01,0.25,12,9,0.25,18,9,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-A4-A5,V01,EST,Viga Y,3,,V-01,0.25,18,9,0.25,23.75,9,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-B1-B2,V01,EST,Viga Y,3,,V-01,5,0.25,9,5,6,9,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-B2-B3,V01,EST,Viga Y,3,,V-01,5,6,9,5,12,9,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-B3-B4,V01,EST,Viga Y,3,,V-01,5,12,9,5,18,9,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-B4-B5,V01,EST,Viga Y,3,,V-01,5,18,9,5,23.75,9,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-C1-C2,V01,EST,Viga Y,3,,V-01,10,0.25,9,10,6,9,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-C2-C3,V01,EST,Viga Y,3,,V-01,10,6,9,10,12,9,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-C3-C4,V01,EST,Viga Y,3,,V-01,10,12,9,10,18,9,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-C4-C5,V01,EST,Viga Y,3,,V-01,10,18,9,10,23.75,9,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-D1-D2,V01,EST,Viga Y,3,,V-01,14.75,0.25,9,14.75,6,9,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-D2-D3,V01,EST,Viga Y,3,,V-01,14.75,6,9,14.75,12,9,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-D3-D4,V01,EST,Viga Y,3,,V-01,14.75,12,9,14.75,18,9,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N3-D4-D5,V01,EST,Viga Y,3,,V-01,14.75,18,9,14.75,23.75,9,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+L-N3,V01,EST,Losa,3,,L-01,,,9,,,,24,15,,0.2,360,17.2,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+N3-D01-M01,V01,ARQ,Muro exterior,3,D01,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N3-D01-M02,V01,ARQ,Muro exterior,3,D01,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N3-D01-D01,V01,ARQ,Puerta,3,D01,,,,,,,,,0.9,2.1,,,,1,und.,N3-D01-M01,Madera,Muestra sintética PDF D3 p. 8
+N3-D01-W01,V01,ARQ,Ventana,3,D01,,,,,,,,,1.5,1.2,,,,,,N3-D01-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N3-D01-P01,V01,ARQ,Piso sala-comedor,3,D01,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N3-D01-P02,V01,ARQ,Piso dormitorio,3,D01,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N3-D01-S01,V01,SAN,"Agua fría ½""",3,D01,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D01-S02,V01,SAN,"Agua fría ¾""",3,D01,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D01-S03,V01,SAN,"Desagüe 2""",3,D01,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D01-S04,V01,SAN,"Desagüe 4""",3,D01,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D01-S05,V01,SAN,Inodoro,3,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D01-S06,V01,SAN,Lavatorio,3,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D01-S07,V01,SAN,Lavadero de cocina,3,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D01-S08,V01,SAN,Ducha,3,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D01-E01,V01,ELE,Salida de alumbrado,3,D01,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D01-E02,V01,ELE,Salida de tomacorriente,3,D01,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D01-E03,V01,ELE,Salida de interruptor,3,D01,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D01-E04,V01,ELE,Tablero de distribución,3,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D01-E05,V01,ELE,Luminaria LED,3,D01,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N3-D01-E06,V01,ELE,Salida de comunicaciones,3,D01,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D02-M01,V01,ARQ,Muro exterior,3,D02,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N3-D02-M02,V01,ARQ,Muro exterior,3,D02,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N3-D02-D01,V01,ARQ,Puerta,3,D02,,,,,,,,,0.9,2.1,,,,1,und.,N3-D02-M01,Madera,Muestra sintética PDF D3 p. 8
+N3-D02-W01,V01,ARQ,Ventana,3,D02,,,,,,,,,1.5,1.2,,,,,,N3-D02-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N3-D02-P01,V01,ARQ,Piso sala-comedor,3,D02,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N3-D02-P02,V01,ARQ,Piso dormitorio,3,D02,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N3-D02-S01,V01,SAN,"Agua fría ½""",3,D02,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D02-S02,V01,SAN,"Agua fría ¾""",3,D02,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D02-S03,V01,SAN,"Desagüe 2""",3,D02,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D02-S04,V01,SAN,"Desagüe 4""",3,D02,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D02-S05,V01,SAN,Inodoro,3,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D02-S06,V01,SAN,Lavatorio,3,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D02-S07,V01,SAN,Lavadero de cocina,3,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D02-S08,V01,SAN,Ducha,3,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D02-E01,V01,ELE,Salida de alumbrado,3,D02,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D02-E02,V01,ELE,Salida de tomacorriente,3,D02,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D02-E03,V01,ELE,Salida de interruptor,3,D02,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D02-E04,V01,ELE,Tablero de distribución,3,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D02-E05,V01,ELE,Luminaria LED,3,D02,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N3-D02-E06,V01,ELE,Salida de comunicaciones,3,D02,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D03-M01,V01,ARQ,Muro exterior,3,D03,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N3-D03-M02,V01,ARQ,Muro exterior,3,D03,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N3-D03-D01,V01,ARQ,Puerta,3,D03,,,,,,,,,0.9,2.1,,,,1,und.,N3-D03-M01,Madera,Muestra sintética PDF D3 p. 8
+N3-D03-W01,V01,ARQ,Ventana,3,D03,,,,,,,,,1.5,1.2,,,,,,N3-D03-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N3-D03-P01,V01,ARQ,Piso sala-comedor,3,D03,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N3-D03-P02,V01,ARQ,Piso dormitorio,3,D03,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N3-D03-S01,V01,SAN,"Agua fría ½""",3,D03,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D03-S02,V01,SAN,"Agua fría ¾""",3,D03,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D03-S03,V01,SAN,"Desagüe 2""",3,D03,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D03-S04,V01,SAN,"Desagüe 4""",3,D03,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D03-S05,V01,SAN,Inodoro,3,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D03-S06,V01,SAN,Lavatorio,3,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D03-S07,V01,SAN,Lavadero de cocina,3,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D03-S08,V01,SAN,Ducha,3,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D03-E01,V01,ELE,Salida de alumbrado,3,D03,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D03-E02,V01,ELE,Salida de tomacorriente,3,D03,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D03-E03,V01,ELE,Salida de interruptor,3,D03,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D03-E04,V01,ELE,Tablero de distribución,3,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D03-E05,V01,ELE,Luminaria LED,3,D03,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N3-D03-E06,V01,ELE,Salida de comunicaciones,3,D03,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D04-M01,V01,ARQ,Muro exterior,3,D04,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N3-D04-M02,V01,ARQ,Muro exterior,3,D04,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N3-D04-D01,V01,ARQ,Puerta,3,D04,,,,,,,,,0.9,2.1,,,,1,und.,N3-D04-M01,Madera,Muestra sintética PDF D3 p. 8
+N3-D04-W01,V01,ARQ,Ventana,3,D04,,,,,,,,,1.5,1.2,,,,,,N3-D04-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N3-D04-P01,V01,ARQ,Piso sala-comedor,3,D04,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N3-D04-P02,V01,ARQ,Piso dormitorio,3,D04,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N3-D04-S01,V01,SAN,"Agua fría ½""",3,D04,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D04-S02,V01,SAN,"Agua fría ¾""",3,D04,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D04-S03,V01,SAN,"Desagüe 2""",3,D04,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D04-S04,V01,SAN,"Desagüe 4""",3,D04,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N3-D04-S05,V01,SAN,Inodoro,3,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D04-S06,V01,SAN,Lavatorio,3,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D04-S07,V01,SAN,Lavadero de cocina,3,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D04-S08,V01,SAN,Ducha,3,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D04-E01,V01,ELE,Salida de alumbrado,3,D04,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D04-E02,V01,ELE,Salida de tomacorriente,3,D04,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D04-E03,V01,ELE,Salida de interruptor,3,D04,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N3-D04-E04,V01,ELE,Tablero de distribución,3,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N3-D04-E05,V01,ELE,Luminaria LED,3,D04,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N3-D04-E06,V01,ELE,Salida de comunicaciones,3,D04,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+C-N4-A1,V01,EST,Columna,4,,C-01,0.25,0.25,9,0.25,0.25,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-A2,V01,EST,Columna,4,,C-01,0.25,6,9,0.25,6,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-A3,V01,EST,Columna,4,,C-01,0.25,12,9,0.25,12,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-A4,V01,EST,Columna,4,,C-01,0.25,18,9,0.25,18,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-A5,V01,EST,Columna,4,,C-01,0.25,23.75,9,0.25,23.75,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-B1,V01,EST,Columna,4,,C-01,5,0.25,9,5,0.25,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-B2,V01,EST,Columna,4,,C-01,5,6,9,5,6,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-B3,V01,EST,Columna,4,,C-01,5,12,9,5,12,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-B4,V01,EST,Columna,4,,C-01,5,18,9,5,18,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-B5,V01,EST,Columna,4,,C-01,5,23.75,9,5,23.75,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-C1,V01,EST,Columna,4,,C-01,10,0.25,9,10,0.25,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-C2,V01,EST,Columna,4,,C-01,10,6,9,10,6,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-C3,V01,EST,Columna,4,,C-01,10,12,9,10,12,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-C4,V01,EST,Columna,4,,C-01,10,18,9,10,18,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-C5,V01,EST,Columna,4,,C-01,10,23.75,9,10,23.75,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-D1,V01,EST,Columna,4,,C-01,14.75,0.25,9,14.75,0.25,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-D2,V01,EST,Columna,4,,C-01,14.75,6,9,14.75,6,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-D3,V01,EST,Columna,4,,C-01,14.75,12,9,14.75,12,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-D4,V01,EST,Columna,4,,C-01,14.75,18,9,14.75,18,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+C-N4-D5,V01,EST,Columna,4,,C-01,14.75,23.75,9,14.75,23.75,11.8,0.4,0.4,2.8,,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-A1-B1,V01,EST,Viga X,4,,V-01,0.25,0.25,12,5,0.25,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-B1-C1,V01,EST,Viga X,4,,V-01,5,0.25,12,10,0.25,12,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-C1-D1,V01,EST,Viga X,4,,V-01,10,0.25,12,14.75,0.25,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-A2-B2,V01,EST,Viga X,4,,V-01,0.25,6,12,5,6,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-B2-C2,V01,EST,Viga X,4,,V-01,5,6,12,10,6,12,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-C2-D2,V01,EST,Viga X,4,,V-01,10,6,12,14.75,6,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-A3-B3,V01,EST,Viga X,4,,V-01,0.25,12,12,5,12,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-C3-D3,V01,EST,Viga X,4,,V-01,10,12,12,14.75,12,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-A4-B4,V01,EST,Viga X,4,,V-01,0.25,18,12,5,18,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-C4-D4,V01,EST,Viga X,4,,V-01,10,18,12,14.75,18,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-A5-B5,V01,EST,Viga X,4,,V-01,0.25,23.75,12,5,23.75,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-B5-C5,V01,EST,Viga X,4,,V-01,5,23.75,12,10,23.75,12,4.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VX-N4-C5-D5,V01,EST,Viga X,4,,V-01,10,23.75,12,14.75,23.75,12,4.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-A1-A2,V01,EST,Viga Y,4,,V-01,0.25,0.25,12,0.25,6,12,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-A2-A3,V01,EST,Viga Y,4,,V-01,0.25,6,12,0.25,12,12,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-A3-A4,V01,EST,Viga Y,4,,V-01,0.25,12,12,0.25,18,12,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-A4-A5,V01,EST,Viga Y,4,,V-01,0.25,18,12,0.25,23.75,12,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-B1-B2,V01,EST,Viga Y,4,,V-01,5,0.25,12,5,6,12,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-B2-B3,V01,EST,Viga Y,4,,V-01,5,6,12,5,12,12,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-B3-B4,V01,EST,Viga Y,4,,V-01,5,12,12,5,18,12,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-B4-B5,V01,EST,Viga Y,4,,V-01,5,18,12,5,23.75,12,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-C1-C2,V01,EST,Viga Y,4,,V-01,10,0.25,12,10,6,12,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-C2-C3,V01,EST,Viga Y,4,,V-01,10,6,12,10,12,12,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-C3-C4,V01,EST,Viga Y,4,,V-01,10,12,12,10,18,12,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-C4-C5,V01,EST,Viga Y,4,,V-01,10,18,12,10,23.75,12,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-D1-D2,V01,EST,Viga Y,4,,V-01,14.75,0.25,12,14.75,6,12,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-D2-D3,V01,EST,Viga Y,4,,V-01,14.75,6,12,14.75,12,12,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-D3-D4,V01,EST,Viga Y,4,,V-01,14.75,12,12,14.75,18,12,5.6,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+VY-N4-D4-D5,V01,EST,Viga Y,4,,V-01,14.75,18,12,14.75,23.75,12,5.35,0.3,0.6,0.2,,,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+L-N4,V01,EST,Losa,4,,L-01,,,12,,,,24,15,,0.2,360,17.2,,,,Concreto f’c 28 MPa,Geometría académica PDF D3 pp. 4-5
+N4-D01-M01,V01,ARQ,Muro exterior,4,D01,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N4-D01-M02,V01,ARQ,Muro exterior,4,D01,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N4-D01-D01,V01,ARQ,Puerta,4,D01,,,,,,,,,0.9,2.1,,,,1,und.,N4-D01-M01,Madera,Muestra sintética PDF D3 p. 8
+N4-D01-W01,V01,ARQ,Ventana,4,D01,,,,,,,,,1.5,1.2,,,,,,N4-D01-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N4-D01-P01,V01,ARQ,Piso sala-comedor,4,D01,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N4-D01-P02,V01,ARQ,Piso dormitorio,4,D01,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N4-D01-S01,V01,SAN,"Agua fría ½""",4,D01,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D01-S02,V01,SAN,"Agua fría ¾""",4,D01,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D01-S03,V01,SAN,"Desagüe 2""",4,D01,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D01-S04,V01,SAN,"Desagüe 4""",4,D01,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D01-S05,V01,SAN,Inodoro,4,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D01-S06,V01,SAN,Lavatorio,4,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D01-S07,V01,SAN,Lavadero de cocina,4,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D01-S08,V01,SAN,Ducha,4,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D01-E01,V01,ELE,Salida de alumbrado,4,D01,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D01-E02,V01,ELE,Salida de tomacorriente,4,D01,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D01-E03,V01,ELE,Salida de interruptor,4,D01,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D01-E04,V01,ELE,Tablero de distribución,4,D01,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D01-E05,V01,ELE,Luminaria LED,4,D01,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N4-D01-E06,V01,ELE,Salida de comunicaciones,4,D01,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D02-M01,V01,ARQ,Muro exterior,4,D02,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N4-D02-M02,V01,ARQ,Muro exterior,4,D02,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N4-D02-D01,V01,ARQ,Puerta,4,D02,,,,,,,,,0.9,2.1,,,,1,und.,N4-D02-M01,Madera,Muestra sintética PDF D3 p. 8
+N4-D02-W01,V01,ARQ,Ventana,4,D02,,,,,,,,,1.5,1.2,,,,,,N4-D02-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N4-D02-P01,V01,ARQ,Piso sala-comedor,4,D02,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N4-D02-P02,V01,ARQ,Piso dormitorio,4,D02,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N4-D02-S01,V01,SAN,"Agua fría ½""",4,D02,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D02-S02,V01,SAN,"Agua fría ¾""",4,D02,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D02-S03,V01,SAN,"Desagüe 2""",4,D02,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D02-S04,V01,SAN,"Desagüe 4""",4,D02,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D02-S05,V01,SAN,Inodoro,4,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D02-S06,V01,SAN,Lavatorio,4,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D02-S07,V01,SAN,Lavadero de cocina,4,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D02-S08,V01,SAN,Ducha,4,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D02-E01,V01,ELE,Salida de alumbrado,4,D02,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D02-E02,V01,ELE,Salida de tomacorriente,4,D02,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D02-E03,V01,ELE,Salida de interruptor,4,D02,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D02-E04,V01,ELE,Tablero de distribución,4,D02,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D02-E05,V01,ELE,Luminaria LED,4,D02,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N4-D02-E06,V01,ELE,Salida de comunicaciones,4,D02,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D03-M01,V01,ARQ,Muro exterior,4,D03,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N4-D03-M02,V01,ARQ,Muro exterior,4,D03,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N4-D03-D01,V01,ARQ,Puerta,4,D03,,,,,,,,,0.9,2.1,,,,1,und.,N4-D03-M01,Madera,Muestra sintética PDF D3 p. 8
+N4-D03-W01,V01,ARQ,Ventana,4,D03,,,,,,,,,1.5,1.2,,,,,,N4-D03-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N4-D03-P01,V01,ARQ,Piso sala-comedor,4,D03,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N4-D03-P02,V01,ARQ,Piso dormitorio,4,D03,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N4-D03-S01,V01,SAN,"Agua fría ½""",4,D03,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D03-S02,V01,SAN,"Agua fría ¾""",4,D03,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D03-S03,V01,SAN,"Desagüe 2""",4,D03,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D03-S04,V01,SAN,"Desagüe 4""",4,D03,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D03-S05,V01,SAN,Inodoro,4,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D03-S06,V01,SAN,Lavatorio,4,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D03-S07,V01,SAN,Lavadero de cocina,4,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D03-S08,V01,SAN,Ducha,4,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D03-E01,V01,ELE,Salida de alumbrado,4,D03,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D03-E02,V01,ELE,Salida de tomacorriente,4,D03,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D03-E03,V01,ELE,Salida de interruptor,4,D03,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D03-E04,V01,ELE,Tablero de distribución,4,D03,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D03-E05,V01,ELE,Luminaria LED,4,D03,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N4-D03-E06,V01,ELE,Salida de comunicaciones,4,D03,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D04-M01,V01,ARQ,Muro exterior,4,D04,,,,,,,,5,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N4-D04-M02,V01,ARQ,Muro exterior,4,D04,,,,,,,,3.8,,2.6,0.15,,,,,,Ladrillo,Muestra sintética PDF D3 p. 8
+N4-D04-D01,V01,ARQ,Puerta,4,D04,,,,,,,,,0.9,2.1,,,,1,und.,N4-D04-M01,Madera,Muestra sintética PDF D3 p. 8
+N4-D04-W01,V01,ARQ,Ventana,4,D04,,,,,,,,,1.5,1.2,,,,,,N4-D04-M01,Aluminio y vidrio,Muestra sintética PDF D3 p. 8
+N4-D04-P01,V01,ARQ,Piso sala-comedor,4,D04,,,,,,,,,,,,20,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N4-D04-P02,V01,ARQ,Piso dormitorio,4,D04,,,,,,,,,,,,14,,,,,Cerámico,Muestra sintética PDF D3 p. 8
+N4-D04-S01,V01,SAN,"Agua fría ½""",4,D04,,,,,,,,18,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D04-S02,V01,SAN,"Agua fría ¾""",4,D04,,,,,,,,8,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D04-S03,V01,SAN,"Desagüe 2""",4,D04,,,,,,,,12,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D04-S04,V01,SAN,"Desagüe 4""",4,D04,,,,,,,,6,,,,,,,,,,Muestra sintética PDF D3 p. 8
+N4-D04-S05,V01,SAN,Inodoro,4,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D04-S06,V01,SAN,Lavatorio,4,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D04-S07,V01,SAN,Lavadero de cocina,4,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D04-S08,V01,SAN,Ducha,4,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D04-E01,V01,ELE,Salida de alumbrado,4,D04,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D04-E02,V01,ELE,Salida de tomacorriente,4,D04,,,,,,,,,,,,,,8,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D04-E03,V01,ELE,Salida de interruptor,4,D04,,,,,,,,,,,,,,6,pto.,,,Muestra sintética PDF D3 p. 8
+N4-D04-E04,V01,ELE,Tablero de distribución,4,D04,,,,,,,,,,,,,,1,und.,,,Muestra sintética PDF D3 p. 8
+N4-D04-E05,V01,ELE,Luminaria LED,4,D04,,,,,,,,,,,,,,6,und.,,,Muestra sintética PDF D3 p. 8
+N4-D04-E06,V01,ELE,Salida de comunicaciones,4,D04,,,,,,,,,,,,,,2,pto.,,,Muestra sintética PDF D3 p. 8

@@ -1,4 +1,10 @@
 """Punto de composición. La API solicita servicios aquí; no construye reglas de negocio."""
+def procesar_desafio():
+    from nexo.integraciones.desafio_3.adaptador import cargar
+    from nexo.modulos.proyectos.aplicacion.desafio import procesar
+    return procesar(cargar)
+
+
 def catalogo_presupuestos():
     from nexo.modulos.proyectos.infraestructura import repositorio_archivos as datos
     from nexo.modulos.presupuestos.infraestructura.catalogo_archivos import CatalogoArchivos
