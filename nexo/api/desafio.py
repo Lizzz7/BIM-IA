@@ -1,29 +1,20 @@
 """Controlador del nuevo proyecto. Independiente del contexto numérico heredado."""
 import json
-from pathlib import Path
 from urllib.parse import urlparse
 
 from nexo.bootstrap import procesar_desafio
 from nexo.modulos.proyectos.infraestructura.publicaciones_desafio import ArchivoProyecto
 
 
-FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
-ARCHIVOS = {
-    "/proyectos/desafio-3": ("index.html", "text/html; charset=utf-8"),
-    "/desafio/app.js": ("app.js", "application/javascript; charset=utf-8"),
-    "/desafio/estilos.css": ("estilos.css", "text/css; charset=utf-8"),
-}
-
-
 def atender(handler):
     u = urlparse(handler.path)
     ruta = u.path.rstrip("/")
-    if ruta not in ARCHIVOS and not ruta.startswith("/api/proyectos/desafio-3"):
+    if ruta != "/proyectos/desafio-3" and not ruta.startswith("/api/proyectos/desafio-3"):
         return False
     try:
-        if ruta in ARCHIVOS and handler.command == "GET":
-            archivo, tipo = ARCHIVOS[ruta]
-            handler._enviar(200, (FRONTEND / archivo).read_bytes(), tipo)
+        if ruta == "/proyectos/desafio-3" and handler.command == "GET":
+            handler._redirigir(["nexo_modelo=desafio-3; Path=/; SameSite=Lax; Max-Age=2592000",
+                                "nexo_version=; Path=/; Max-Age=0", "nexo_vista=; Path=/; Max-Age=0"])
             return True
         repo = ArchivoProyecto()
         rol, nombre = handler.quien()
@@ -67,7 +58,15 @@ def atender(handler):
                     raise ValueError("Fila fuera del caso oficial")
                 respuesta = repo.decidir(fila, str(datos.get("decision", "")), str(datos.get("motivo", "")), autor)
             elif accion == "/publicar":
-                respuesta = repo.publicar(procesar_desafio(), autor)
+                from nexo.modulos.proyectos.infraestructura import repositorio_archivos as D
+                from nexo.api.desafio_panel import fotografia
+                D.usar("desafio-3")
+                with D.candado("registros"):
+                    resultado = procesar_desafio()
+                    reg = D.leer_registros()
+                    resultado["panel"] = {v: fotografia(m, reg) for v, m in D.registro()["desafio-3"].items()}
+                    resultado["registros_panel"] = reg
+                    respuesta = repo.publicar(resultado, autor)
                 respuesta = {k: respuesta[k] for k in ("n", "fecha", "hash")}
             elif accion == "/ensayos":
                 respuesta = repo.ensayo(datos, autor)

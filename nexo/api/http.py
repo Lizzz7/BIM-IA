@@ -92,6 +92,8 @@ def auditoria():
     """Se recalcula solo si cambian la versión de datos o los registros. Candado propio por modelo:
     mientras se audita, el resto del servidor (datos, 3D, otros modelos) sigue respondiendo."""
     m = D.actual()
+    if m.id == "desafio-3":
+        return {"hallazgos": [], "modelos": {}, "advertencia": "Auditoría oficial en el módulo Control."}
     ult = D.estado() / "escaneo_ultimo.json"
     v = versiones.en_vista()
     clave = (m.version, m.huellas["version_datos"], precios_vigentes.vigentes()["n"]) + (
@@ -205,12 +207,17 @@ def cacheado(nombre, clave, generar):
     return crudo, gz
 
 
-def panel_html():
+def panel_html(lectura=False):
     html = D.PANEL.read_text(encoding="utf-8")
-    inyeccion = '<script src="/ia/nexo_ia.js"></script>\n<script src="/ia/cotizaciones.js"></script>\n'
-    inyeccion += ('<a href="/proyectos/desafio-3" style="position:fixed;bottom:12px;left:12px;'
-                  'z-index:9999;background:#075985;color:white;padding:10px 16px;border-radius:8px">'
-                  'Abrir proyecto Desafío 3</a>')
+    desafio = D.actual().id == "desafio-3"
+    if desafio:
+        html = re.sub(r"const CRONO = [^\n]*\nconst SNAP", "const CRONO = null;\nconst SNAP", html, count=1)
+        config = json.dumps({"lectura": lectura, "version": D.actual().version})
+        html = html.replace("<head>", '<head><script>window.NEXO_PROYECTO_DESAFIO=' + config + ";</script>", 1)
+    inyeccion = '<script src="/ia/nexo_ia.js"></script>\n<script src="/ia/proyectos.js"></script>\n'
+    if desafio:
+        inyeccion += '<script src="/ia/proyecto_desafio.js"></script>\n'
+    inyeccion += '<script src="/ia/cotizaciones.js"></script>\n'
     i = html.lower().rfind("</body>")
     return (html[:i] + inyeccion + html[i:]) if i >= 0 else html + inyeccion
 
@@ -271,7 +278,7 @@ class Manejador(BaseHTTPRequestHandler):
         try:
             u = urlparse(self.path)
             self.elegir_modelo(parse_qs(u.query))
-            v = None if u.path.rstrip("/").lower() in ("/entrar", "/salir") or u.path.lower().startswith("/v/") \
+            v = None if D.actual().id == "desafio-3" or u.path.rstrip("/").lower() in ("/entrar", "/salir") or u.path.lower().startswith("/v/") \
                 else self.version_en_vista()
         except Exception as ex:          # noqa: BLE001
             self._error(ex)
@@ -317,6 +324,9 @@ class Manejador(BaseHTTPRequestHandler):
         self.wfile.write(cuerpo)
 
     def _error(self, ex):
+        if isinstance(ex, (BrokenPipeError, ConnectionResetError)):
+            self.close_connection = True
+            return  # el navegador cambió de proyecto y canceló la respuesta anterior
         codigo = 403 if isinstance(ex, PermissionError) else 409 if isinstance(ex, FileExistsError) else \
             400 if isinstance(ex, (ValueError, KeyError, zipfile.BadZipFile, json.JSONDecodeError)) else \
             404 if isinstance(ex, LookupError) else 500
@@ -370,12 +380,21 @@ class Manejador(BaseHTTPRequestHandler):
                 raise LookupError("El enlace no corresponde a ninguna versión compartida.")
             m = self.elegir_modelo(q)
             v = versiones.en_vista()
+            from nexo.api.desafio_panel import atender_get
+            if atender_get(self, m, ruta):
+                return
             if ruta in ("", "/index.html"):
                 extra = {}
                 if "modelo" in q:                          # ?modelo=X deja la elección guardada
                     extra["Set-Cookie"] = f"nexo_modelo={m.id}; Path=/; SameSite=Lax; Max-Age=2592000"
-                self._enviar_cache(cacheado("panel", D.PANEL.stat().st_mtime_ns, lambda: panel_html().encode("utf-8")),
-                                   "text/html; charset=utf-8", extra=extra)
+                if m.id == "desafio-3":
+                    self._enviar(200, panel_html(lectura=not self.puede_escribir() or bool(self.cookies().get("nexo_vista"))).encode("utf-8"),
+                                 "text/html; charset=utf-8", extra=extra)
+                else:
+                    self._enviar_cache(cacheado("panel", D.PANEL.stat().st_mtime_ns, lambda: panel_html().encode("utf-8")),
+                                       "text/html; charset=utf-8", extra=extra)
+            elif ruta in ("/ia/proyectos.js", "/ia/proyecto_desafio.js"):
+                self._enviar(200, (JS.parent / ruta.rsplit("/", 1)[1]).read_bytes(), "application/javascript; charset=utf-8")
             elif ruta == "/ia/nexo_ia.js":
                 self._enviar(200, JS.read_bytes(), "application/javascript; charset=utf-8")
             elif ruta == "/ia/cotizaciones.js":
@@ -508,6 +527,16 @@ class Manejador(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         ruta, q = u.path.rstrip("/").lower(), parse_qs(u.query)
         try:
+            if D.actual().id == "desafio-3" and ruta not in (
+                    "/api/metrado", "/api/presupuestos/cotizar", "/api/presupuestos/cotizar/confirmar"):
+                self.close_connection = True
+                raise ValueError("Función sin datos compatibles en Desafío 3. Use el registro manual o la auditoría oficial.")
+            if D.actual().id == "desafio-3" and self.cookies().get("nexo_vista"):
+                self.close_connection = True
+                raise PermissionError("Sal de la vista compartida para registrar en el borrador")
+            if D.actual().id == "desafio-3" and self.quien()[0] != "ingeniero":
+                self.close_connection = True
+                raise PermissionError("El lector solo consulta la publicación")
             n = int(self.headers.get("Content-Length") or 0)
             if n < 0:
                 raise ValueError("Longitud de petición no válida.")

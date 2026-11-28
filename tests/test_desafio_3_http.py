@@ -12,6 +12,7 @@ import nexo
 from nexo.api import http
 from nexo.api.desafio import asistir
 from nexo.bootstrap import procesar_desafio
+from nexo.modulos.proyectos.infraestructura import repositorio_archivos as D
 
 
 class HttpDesafioTests(unittest.TestCase):
@@ -19,6 +20,7 @@ class HttpDesafioTests(unittest.TestCase):
     def setUpClass(cls):
         cls.temporal = tempfile.TemporaryDirectory()
         cls.parches = [patch.dict("os.environ", {"NEXO_ESTADO_DESAFIO": cls.temporal.name}),
+                       patch.object(D, "ESTADO", Path(cls.temporal.name) / "registros"),
                        patch.object(http, "INGENIEROS", {"prueba": "ana"}),
                        patch.object(http, "TOKEN", ""), patch.object(http, "SOLO_LECTURA", False)]
         for p in cls.parches:
@@ -83,6 +85,33 @@ class HttpDesafioTests(unittest.TestCase):
                    cabeceras={"Origin": "https://sitio-ajeno.invalid"})
         self.pedir("/publicar", {}, ingeniero=True, estado=400,
                    cabeceras={"Content-Type": "text/plain"})
+
+    def test_mismo_panel_y_rutas_comunes_sin_filtrar_borrador(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"NEXO_ESTADO_DESAFIO":tmp}):
+            def peticion(ruta, ingeniero=False):
+                c = cliente_http.HTTPConnection("127.0.0.1", self.server.server_port, timeout=30)
+                cookie = "nexo_modelo=desafio-3; nexo_version=V01" + ("; nexo_token=prueba" if ingeniero else "")
+                c.request("GET", ruta, headers={"Cookie":cookie})
+                respuesta = c.getresponse()
+                data = respuesta.read()
+                c.close()
+                self.assertEqual(respuesta.status, 200)
+                return data
+            lector = json.loads(peticion("/api/datos"))
+            self.assertEqual(lector["elementos"], [])
+            self.assertEqual(json.loads(peticion("/api/geometria"))["elementos"], [])
+            html = peticion("/", True).decode()
+            self.assertIn('id="rail"', html)
+            self.assertIn('id="pag-visor"', html)
+            self.assertIn('const CRONO = null;', html)
+            self.assertIn("/ia/proyecto_desafio.js", html)
+            self.assertNotIn("/desafio/app.js", html)
+            datos = json.loads(peticion("/api/datos", True))
+            self.assertEqual(len(datos["elementos"]), 520)
+            self.assertEqual(len(json.loads(peticion("/api/geometria", True))["elementos"]), 200)
+            self.assertEqual(datos["nexo"]["modelo"], "desafio-3")
+            self.pedir("/publicar", {}, ingeniero=True)
+            self.assertEqual(len(json.loads(peticion("/api/datos"))["elementos"]), 520)
 
     def test_ia_sin_modelo_y_salida_no_validada(self):
         from nexo.integraciones.ia import llm

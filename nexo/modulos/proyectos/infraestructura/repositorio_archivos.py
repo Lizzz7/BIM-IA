@@ -181,6 +181,7 @@ _reg_lock = threading.Lock()
 
 def _firma():
     fs = sorted(f"{p}{p.stat().st_mtime_ns}" for p in MODELOS.glob("*/*/modelo.json")) if MODELOS.exists() else []
+    fs += sorted(f"{p}{p.stat().st_mtime_ns}" for p in (REPO / "desafio_3").glob("*") if p.is_file())
     return hashlib.sha1(("|".join(fs) + str(REPO)).encode()).hexdigest()
 
 
@@ -193,6 +194,9 @@ def registro():
         viejos = {(m.id, m.version): m for vs in _reg["modelos"].values() for m in vs.values()}
         nuevos = {}
         cands = [_modelo_del_repo()]
+        if (REPO / "desafio_3" / "09_Datos_del_Proyecto.json").exists():
+            from nexo.integraciones.desafio_3.panel import modelos
+            cands.extend(modelos(REPO / "desafio_3"))
         for man in (sorted(MODELOS.glob("*/*/modelo.json")) if MODELOS.exists() else []):
             try:
                 cands.append(_modelo_de_carpeta(man.parent))
@@ -201,7 +205,8 @@ def registro():
         for m in cands:
             if m is None or m.faltantes():
                 continue
-            m = viejos.get((m.id, m.version), m)           # conserva lo ya cargado en memoria
+            if m.id != "desafio-3":
+                m = viejos.get((m.id, m.version), m)       # conserva lo ya cargado en memoria
             nuevos.setdefault(m.id, {})[m.version] = m
         _reg.update(firma=f, modelos=nuevos)
         return nuevos

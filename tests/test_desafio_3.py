@@ -181,5 +181,67 @@ class PersistenciaTests(unittest.TestCase):
             self.assertIn("declarada", e["naturaleza"])
 
 
+class PanelComunTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from nexo.integraciones.desafio_3.panel import modelos
+        cls.modelos = {m.version: m for m in modelos()}
+
+    def test_mismo_contrato_y_alias_estables(self):
+        a, b = self.modelos["V01"], self.modelos["V02"]
+        self.assertEqual(a.alias, b.alias)
+        for m in (a, b):
+            d = m.instantanea["datos"]
+            self.assertEqual(len(d["elementos"]), 520)
+            self.assertEqual(len(m.instantanea["geo"]["elementos"]), 200)
+            self.assertEqual({e["id_original"] for e in d["elementos"]}, set(m.alias))
+            self.assertTrue(all(e["registro"] == "" for e in d["elementos"]))
+            self.assertFalse(m.cronograma["disponible"])
+            self.assertEqual(d["pie"], {"gg": .1, "ut": .08, "igv": .18})
+
+    def test_volumen_geometria_coincide_con_reglas_y_huecos(self):
+        def volumen(v):
+            total = 0
+            for i in range(0, len(v), 9):
+                a, b, c = v[i:i+3], v[i+3:i+6], v[i+6:i+9]
+                cruz = (b[1]*c[2]-b[2]*c[1], b[2]*c[0]-b[0]*c[2], b[0]*c[1]-b[1]*c[0])
+                total += sum(x*y for x,y in zip(a, cruz)) / 6
+            return abs(total)
+        for m in self.modelos.values():
+            geometria = {e["id_original"]: e for e in m.instantanea["geo"]["elementos"]}
+            for fila in m.resultado["presupuestos"][m.version]["filas"]:
+                if fila["regla"].startswith("volumen_"):
+                    self.assertAlmostEqual(volumen(geometria[fila["elemento"]]["v"]), float(fila["cantidad"]), places=6)
+
+    def test_estado_separado_y_registro_nativo(self):
+        from unittest.mock import patch
+        from nexo.modulos.proyectos.infraestructura import repositorio_archivos as datos
+        from nexo.modulos.avances.dominio.reglas import aplicar
+        with tempfile.TemporaryDirectory() as t, patch.object(datos, "ESTADO", Path(t)):
+            m = self.modelos["V01"]
+            self.assertEqual(m.estado, Path(t)/"desafio-3")
+            registro, respuesta = aplicar({"elementos": {}, "global": ""},
+                {"fecha":"2026-11-28", "registros":[{"id":m.alias["C-N1-A1"], "item":"EST-003", "cantidad":.1}]},
+                m.partidas, m.elementos)
+            self.assertEqual(len(respuesta["aplicados"]), 1)
+            self.assertIn(str(m.alias["C-N1-A1"]), registro["elementos"])
+
+    def test_cotizacion_por_el_mismo_puerto(self):
+        from nexo.integraciones.desafio_3.catalogo_panel import CatalogoDesafio
+        from nexo.modulos.presupuestos.dominio.objetos_valor import Cotizacion
+        from nexo.modulos.presupuestos.dominio.reglas import cotizar
+        cat = CatalogoDesafio(self.modelos["V01"])
+        base = cat.leer("actual")
+        self.assertEqual(cat.leer("V02")["fuente"]["version"], "V02")
+        self.assertTrue(all(r["und"] not in ("hh", "% MO") for r in base["recursos"].values()))
+        self.assertFalse(any("cemento" in r["desc"].lower() for r in base["recursos"].values()))
+        cotizacion = Cotizacion("ARQ-001-R03", D("1.20"), "und.", "Cotización documentada",
+                                "2026-11-28", False, D(".18"), alcance="Mismo ladrillo, entrega y flete")
+        r = cotizar(base, cotizacion)
+        self.assertTrue(r["reconciliado"])
+        self.assertEqual(r["cambios_apu"][0]["pu_nuevo"], "99.00")
+        self.assertEqual(D(next(p["pu"] for p in base["partidas"] if p["item"] == "ARQ-001")), D(95))
+
+
 if __name__ == "__main__":
     unittest.main()

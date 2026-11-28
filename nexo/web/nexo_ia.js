@@ -76,6 +76,9 @@
   .ia-dec{font-size:10.5px;padding:1px 7px;border-radius:999px}.ia-dec.aceptado{background:rgba(22,163,74,.18);color:#86efac}.ia-dec.descartado{background:rgba(148,163,184,.15);color:var(--mut)}
   `;
   document.head.appendChild(css);
+  // El proyecto oficial usa las mismas páginas con servicios oficiales,
+  // no los clasificadores y el cronograma del edificio anterior.
+  if (window.NEXO_PROYECTO_DESAFIO) return;
 
   /* ---------------------------------------------------------------- contenedores dentro de las páginas existentes */
   function slot(pagina, id, html, antesDe = ".grid") {
@@ -928,25 +931,6 @@
   envolver("pParte", () => { pintarParte(); pintarDron(); });
   envolver("pValorizaciones", () => { pintarSemaforo(); pintarCostos(); pintarPrecios(); });
   envolver("pConfig", () => { pintarTraza(); pintarVersiones(); });
-  /* ================================================================ SELECTOR DE MODELO Y VERSIÓN (cabecera) */
-  async function selectorModelo() {
-    let r; try { r = await pide("/api/modelos"); } catch (_) { return; }
-    const hdr = document.querySelector("header"), sp = hdr && hdr.querySelector(".sp"); if (!hdr) return;
-    const actual = r.actual, m = r.modelos.find(x => x.id === actual.id);
-    const el = document.createElement("label"); el.className = "campo"; el.style.marginLeft = "10px";
-    el.innerHTML = `Modelo <select class="inp" id="iaModelo">${r.modelos.map(x => `<option value="${e_(x.id)}" ${x.id === actual.id ? "selected" : ""}>${e_(x.nombre)}</option>`).join("")}</select>
-      <select class="inp" id="iaVersion" title="Versión publicada desde Revit">${(m ? m.versiones : []).map((v, i) => `<option value="${e_(v.version)}" ${v.version === actual.version ? "selected" : ""}>${e_(v.version)}${i === 0 ? " · vigente" : ""}</option>`).join("")}</select>`;
-    hdr.insertBefore(el, sp ? sp.nextSibling : null);
-    const cambiar = (mid, ver) => {
-      document.cookie = `nexo_modelo=${encodeURIComponent(mid)}; path=/; max-age=2592000; samesite=lax`;
-      document.cookie = ver ? `nexo_version=${encodeURIComponent(ver)}; path=/; max-age=2592000; samesite=lax` : "nexo_version=; path=/; max-age=0";
-      location.reload();
-    };
-    $q("#iaModelo").onchange = ev => cambiar(ev.target.value, "");
-    $q("#iaVersion").onchange = ev => cambiar(actual.id, ev.target.selectedIndex === 0 ? "" : ev.target.value);
-    if (m && m.versiones[0].version !== actual.version) aviso(`Estás viendo la versión ${actual.version}; la vigente es ${m.versiones[0].version}`);
-  }
-  selectorModelo();
   pide("/api/ia/estado").then(st => { IA.estado = st; barraVersiones(); }).catch(() => {});
   if (typeof S !== "undefined" && S.datos) pintar();
 })();

@@ -2,13 +2,17 @@
 def procesar_desafio():
     from nexo.integraciones.desafio_3.adaptador import cargar
     from nexo.modulos.proyectos.aplicacion.desafio import procesar
-    return procesar(cargar)
+    from nexo.modulos.proyectos.infraestructura.repositorio_archivos import REPO
+    return procesar(lambda: cargar(REPO / "desafio_3"))
 
 
 def catalogo_presupuestos():
     from nexo.modulos.proyectos.infraestructura import repositorio_archivos as datos
     from nexo.modulos.presupuestos.infraestructura.catalogo_archivos import CatalogoArchivos
     modelo = datos.actual()
+    if modelo.id == "desafio-3":
+        from nexo.integraciones.desafio_3.catalogo_panel import CatalogoDesafio
+        return CatalogoDesafio(modelo)
     return CatalogoArchivos(modelo, datos.registro().get(modelo.id, {}))
 
 

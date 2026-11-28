@@ -61,6 +61,7 @@ def cargar(directorio=DIRECTORIO):
         versiones[version] = normalizados
     return {
         "id": "desafio-3", "nombre": "Desafío 3 · Multifamiliar Arequipa",
+        "fecha": original["fecha"], "geometria": original["geometria"],
         "proyecto": original["proyecto"], "economia": original["economia"],
         "catalogo": original["catalogo"], "versiones": versiones, "fuentes": fuentes,
         "precios": precios, "fuentes_precios": fuentes_precios, "contraste": contraste,
