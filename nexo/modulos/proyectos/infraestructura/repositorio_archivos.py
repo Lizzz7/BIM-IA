@@ -250,14 +250,39 @@ def actual() -> Modelo:
 # API de módulo (la usan auditor, ml, narrador, parte_diario): siempre sobre el modelo activo
 def huellas():                    return actual().huellas               # noqa: E704
 def estado() -> Path:             return actual().estado                # noqa: E704
-def datos_base():                 return actual().instantanea["datos"]  # noqa: E704
+def datos_base():
+    """Datos del panel con el P.U. VIGENTE (contrato + precios aprobados): lo que ve el dashboard."""
+    d = actual().instantanea["datos"]
+    from nexo.modulos.presupuestos.aplicacion import precios_vigentes as PV
+    v = PV.vigentes()
+    if not v["n"]:
+        return d
+    k = (actual().id, actual().version, v["n"], id(v))
+    c = _datos_precios.get(k)
+    if c is None:
+        _datos_precios.clear()
+        c = _datos_precios[k] = {**d, "partidas": PV.aplicar_a_partidas(d["partidas"]), "precios_vigentes": {"n": v["n"], "fecha": v["fecha"], "autor": v["autor"]}}
+    return c
+
+
+_datos_precios = {}
 def geometria_bytes():            return actual().geometria_bytes       # noqa: E704
 def cronograma():                 return actual().cronograma            # noqa: E704
 def metrados_modelo():            return actual().metrados_modelo       # noqa: E704
 def auditoria_modelo():           return actual().auditoria_modelo      # noqa: E704
 def actividades_por_elemento():   return actual().actividades_por_elemento  # noqa: E704
 def apu():                        return actual().apu                   # noqa: E704
-def partidas():                   return actual().partidas              # noqa: E704
+def partidas():
+    """{item: partida} con el P.U. VIGENTE. El del contrato queda en actual().partidas (y en «pu_contrato»)."""
+    from nexo.modulos.presupuestos.aplicacion import precios_vigentes as PV
+    v = PV.vigentes()
+    if not v["n"]:
+        return actual().partidas
+    k = ("partidas", actual().id, actual().version, v["n"], id(v))
+    c = _datos_precios.get(k)
+    if c is None:
+        c = _datos_precios[k] = PV.aplicar_a_partidas(actual().partidas)
+    return c
 def elementos():                  return actual().elementos             # noqa: E704
 def ruta_registros() -> Path:     return actual().ruta_registros()      # noqa: E704
 

@@ -70,6 +70,9 @@
   .ia-pasos .on{border-color:var(--gold);color:var(--tx);box-shadow:0 0 0 1px var(--gold) inset}.ia-pasos .ok{color:#86efac;border-color:rgba(22,163,74,.5)}
   .ia-pasos .carga{border-color:var(--gold);color:var(--gold)}
   .ia-sim-c{min-height:300px}
+  .ia-rol{margin-left:10px;display:inline-flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap}
+  .ia-vista-cinta{position:sticky;top:0;z-index:9998;padding:6px 14px;text-align:center;font-size:12.5px;color:#1f2937;background:repeating-linear-gradient(45deg,#e5b869 0 14px,#f0cd8c 14px 28px)}
+  .ia-vista-cinta a{color:#1f2937;font-weight:700;margin-left:10px}
   .ia-dec{font-size:10.5px;padding:1px 7px;border-radius:999px}.ia-dec.aceptado{background:rgba(22,163,74,.18);color:#86efac}.ia-dec.descartado{background:rgba(148,163,184,.15);color:var(--mut)}
   `;
   document.head.appendChild(css);
@@ -485,7 +488,7 @@
       $q("#iaTrazaC").innerHTML = `<div class="ia-kv"><div>Modelo</div><div>${e_(st.modelo.id)} · versión ${e_(st.modelo.version)} · ${e_(st.modelo.origen)}</div>
         <div>LLM</div><div>${e_(st.llm.proveedor)} · ${e_(st.llm.modelo)}${st.llm_activo ? "" : " (sin modelo: plantillas)"}</div>
         <div>Versión de datos</div><div>${e_(st.huellas.version_datos)} (${Object.entries(st.huellas).filter(([k]) => k !== "version_datos").map(([k, v]) => e_(k) + " " + e_(v)).join(" · ")})</div>
-        <div>Permiso</div><div>${st.puede_escribir ? "puedes registrar y decidir" : "solo lectura"}</div>
+        <div>Permiso</div><div>${st.puede_escribir ? `ingeniero${st.nombre ? " · " + e_(st.nombre) : ""}: puedes registrar, subir nubes, decidir y compartir` : "lector: solo lectura"}</div>
         <div>Hacia Revit</div><div><a href="/api/registros.json">descargar registros (formato del complemento)</a></div>
         <div>Power BI</div><div><a href="/api/ia/export/powerbi.zip" download>descargar datos (CSV en esquema estrella + medidas DAX)</a></div></div>
         <div class="lbl" style="margin-top:10px">Últimos eventos · <a href="/api/ia/bitacora.jsonl" download="bitacora_ia.jsonl">descargar bitácora completa</a></div>
@@ -520,6 +523,7 @@
       $q("#iaDronDemo").onclick = demoNube;
       $q("#iaDronVer").onclick = abrirVisorNube;
       $q("#iaDronPasos").onclick = abrirSimulacion;
+      aplicarRol();
       if (!IA.dron) pide("/api/ia/escaneo").then(r => { if (!r.vacio) { IA.dron = r; pintarResultadoDron(); } }).catch(() => {});
       pide("/api/ia/escaneo/ifc").then(g => { IA.ifc = g.vacio ? null : g; pintarIfc(); }).catch(() => {});
     }
@@ -788,6 +792,132 @@
     } catch (err) { lienzo.innerHTML = `<div class="vacio">${e_(err.message)}</div>`; }
   }
 
+  /* ================================================================ VERSIONES DE AVANCE · roles · «Compartir cambios» */
+  const fh = ts => ts ? `${ts.slice(8, 10)}/${ts.slice(5, 7)}/${ts.slice(0, 4)} ${ts.slice(11, 16)}` : "";
+  function aplicarRol() {                                   // el lector no ve botones que escriben (el servidor igual los rechaza)
+    if (escribe()) return;
+    ["#iaDronSubir", "#iaDronDemo", "#iaDronArchivo"].forEach(sel => { const x = $q(sel); if (x) x.hidden = true; });
+  }
+  function barraVersiones() {
+    const st = IA.estado; if (!st) return;
+    const v = st.version_vista;
+    if (v && !$q("#iaVistaCinta")) {
+      const c = document.createElement("div"); c.id = "iaVistaCinta"; c.className = "ia-vista-cinta";
+      c.innerHTML = `👁 Versión <b>${v.n}</b> compartida por <b>${e_(v.autor)}</b> el ${e_(fh(v.fecha))}${v.nota ? ` · «${e_(v.nota)}»` : ""} · solo lectura`
+        + (st.rol === "ingeniero" ? `<a href="/salir">Volver al borrador</a>` : st.por_enlace ? `<a href="/salir">Ver la última versión</a>` : "");
+      document.body.prepend(c);
+    }
+    aplicarRol();
+    const hdr = document.querySelector("header"); if (!hdr || $q("#iaRol")) return;
+    const el = document.createElement("span"); el.id = "iaRol"; el.className = "ia-rol";
+    if (st.rol === "ingeniero" && !v)
+      el.innerHTML = `🛠 ${st.roles_activos ? `Ingeniero: <b>${e_(st.nombre || "equipo")}</b>` : "Modo local"} <span id="iaPend" class="nota" style="margin:0"></span>
+        <button class="btn sm pri" id="iaCompartir" title="Crea una versión del avance (registros, dron, hallazgos) y un enlace para que el equipo la vea">⇪ Compartir cambios</button>`;
+    else
+      el.innerHTML = `👁 Lectura${v ? ` · versión ${v.n} del ${e_(fh(v.fecha).slice(0, 10))}` : " · aún no hay versiones compartidas"}`;
+    hdr.appendChild(el);
+    const b = $q("#iaCompartir"); if (b) { b.onclick = abrirCompartir; contarPendiente(); }
+  }
+  async function contarPendiente() {
+    try {
+      const p = await pide("/api/avance/pendiente"), el = $q("#iaPend"); if (!el) return;
+      const n = p.elementos.nuevos.length + p.elementos.cambiados.length + p.elementos.quitados.length + (p.dron ? 1 : 0) + p.hallazgos_revisados.length;
+      el.textContent = p.hay_cambios ? `· ${n || p.partidas.length} cambio(s) sin compartir` : "· todo compartido";
+    } catch (_) {}
+  }
+  async function abrirCompartir() {
+    let o = $q("#iaCompO");
+    if (!o) { o = document.createElement("div"); o.id = "iaCompO"; o.className = "ia-sim-o"; document.body.appendChild(o); }
+    o.innerHTML = `<div class="ia-sim" style="width:min(640px,100%);padding-top:14px"><h3 style="margin:0 0 8px">⇪ Compartir cambios</h3>
+      <div id="iaCompC"><div class="vacio">Calculando qué cambió…</div></div></div>`;
+    o.hidden = false;
+    o.onclick = ev => { if (ev.target === o) o.hidden = true; };
+    const C = $q("#iaCompC");
+    try {
+      const p = await pide("/api/avance/pendiente"), dv = p.valorizado_cd, sig = (p.desde_version || 0) + 1;
+      C.innerHTML = `<div class="nota" style="margin:0 0 8px">${p.desde_version ? `Respecto de la versión ${p.desde_version}` : "Primera versión compartida"} · corte ${e_(fmtD(p.corte))}</div>
+        ${p.hay_cambios ? `<ul style="margin:0 0 10px;padding-left:18px">${p.texto.map(t => `<li>${e_(t)}</li>`).join("")}</ul>` : `<div class="vacio">No hay cambios desde la última versión compartida.</div>`}
+        <div class="ia-kv"><div>Valorizado (CD)</div><div>${sol(dv.antes)} → <b>${sol(dv.despues)}</b></div></div>
+        <label class="nota" style="display:block;margin:10px 0 0">Nota para el equipo <input class="inp" id="iaCompNota" maxlength="500" style="width:100%" placeholder="p. ej. Losa del piso 3 y vuelo del lunes"></label>
+        <div class="fila" style="justify-content:flex-end;gap:6px;margin:10px 0 0"><button class="btn sm" id="iaCompX">Cancelar</button>
+          <button class="btn sm pri" id="iaCompOk" ${p.hay_cambios ? "" : "disabled"}>Compartir versión ${sig}</button></div>`;
+      $q("#iaCompX").onclick = () => { o.hidden = true; };
+      $q("#iaCompOk").onclick = async () => {
+        $q("#iaCompOk").disabled = true;
+        try {
+          const r = await pide("/api/avance/compartir", {nota: $q("#iaCompNota").value, autor: localStorage.getItem("nexoIA_usuario") || ""});
+          C.innerHTML = `<div class="ia-ok" style="margin:0 0 8px">✔ Versión ${r.n} compartida por ${e_(r.autor)}</div>
+            <div class="nota" style="margin:0 0 6px">Cualquiera con este enlace ve esta versión (solo lectura): panel, costos, auditoría, dron y visor.</div>
+            <div class="fila" style="gap:6px;margin:0"><input class="inp" id="iaCompUrl" readonly value="${e_(r.enlace_url)}" style="flex:1">
+              <button class="btn sm pri" id="iaCompCopiar">Copiar</button><button class="btn sm" id="iaCompX2">Cerrar</button></div>`;
+          $q("#iaCompCopiar").onclick = () => { const i = $q("#iaCompUrl"); i.select();
+            (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => aviso("Enlace copiado"), () => document.execCommand("copy")); };
+          $q("#iaCompX2").onclick = () => { o.hidden = true; };
+          contarPendiente(); if ($q("#iaVers")) pintarVersiones();
+        } catch (err) { C.insertAdjacentHTML("beforeend", `<div class="ia-mal">${e_(err.message)}</div>`); $q("#iaCompOk").disabled = false; }
+      };
+    } catch (err) { C.innerHTML = `<div class="ia-mal">${e_(err.message)}</div>`; }
+  }
+  async function pintarVersiones() {
+    const box = slot("config", "iaVers", `<h3>Versiones de avance compartidas</h3><div id="iaVersC"></div>
+      <div class="fila" id="iaImpRevit" style="margin:8px 0 0;gap:8px;align-items:center" hidden><span class="nota" style="margin:0">Traer el avance registrado en Revit (registros_&lt;modelo&gt;.json):</span>
+        <input type="file" accept=".json" class="inp" id="iaImpRevitF" style="max-width:260px"></div>`);
+    if (!box) return;
+    if (escribe() && $q("#iaImpRevit")) { $q("#iaImpRevit").hidden = false; $q("#iaImpRevitF").onchange = ev => ev.target.files[0] && importarAvanceRevit(ev.target.files[0]); }
+    try {
+      const r = await pide("/api/avance/versiones");
+      $q("#iaVersC").innerHTML = !r.versiones.length ? `<div class="vacio">Aún no hay versiones. Un ingeniero las crea con «⇪ Compartir cambios».</div>` :
+        `<div class="nota" style="margin:0 0 6px">${r.cadena.integra ? `<span class="ia-ok">✔ Cadena íntegra</span>: ninguna versión fue modificada`
+          : `<span class="ia-mal">✖ ${e_(r.cadena.problemas.map(x => `v${x.n}: ${x.motivo}`).join("; "))}</span>`} · ${r.versiones.length} versión(es)</div>
+        <table><thead><tr><th>N</th><th>Fecha</th><th>Autor</th><th>Nota y cambios</th><th>Valorizado</th><th>Δ CD</th><th></th></tr></thead>
+        <tbody>${r.versiones.map(v => `<tr><td><b>${v.n}</b></td><td class="nota">${e_(fh(v.fecha))}</td><td>${e_(v.autor)}</td>
+          <td>${e_(v.nota)}<div class="nota" style="margin:0">${e_((v.texto || []).join(" "))}</div></td><td>${sol(v.valorizado)}</td>
+          <td>${v.delta_cd >= 0 ? "+" : ""}${sol(v.delta_cd)}</td>
+          <td style="white-space:nowrap"><a href="/v/${e_(v.enlace)}" title="Abrir esta versión (solo lectura)">Ver</a> · <a href="/api/registros.json?avance=${v.n}" title="Registros de esta versión para colorear el modelo en Revit">⬇ Revit</a></td></tr>`).join("")}</tbody></table>`;
+    } catch (err) { $q("#iaVersC").innerHTML = e_(err.message); }
+  }
+
+  /* ================================================================ PRECIOS UNITARIOS VIGENTES · puente con Revit */
+  async function pintarPrecios() {
+    const box = slot("valorizaciones", "iaPrecios", `<h3>Precios unitarios vigentes · dashboard y Revit</h3><div id="iaPreciosC"></div>`);
+    if (!box) return;
+    try {
+      const [r, rv] = await Promise.all([pide("/api/precios"), pide("/api/revit/resumen")]);
+      const v = r.vigente, pend = r.revisiones.filter(x => !x.aprobada);
+      $q("#iaPreciosC").innerHTML = `<div class="nota" style="margin:0 0 8px">${v.n ? `Versión de precios <b>${v.n}</b> aprobada por ${e_(v.autor)} el ${e_(fh(v.fecha))}` : "Rigen los P.U. del contrato (sin aprobaciones)"}
+          · ${r.cadena.integra ? `<span class="ia-ok">✔ historial íntegro</span>` : `<span class="ia-mal">✖ historial alterado</span>`}.
+          Una cotización guardada abajo («Cotizaciones y variaciones») no cambia nada hasta que un ingeniero la aprueba.</div>
+        ${pend.length ? `<table><thead><tr><th>Cotización por aprobar</th><th>Precio</th><th>Partidas</th><th>Δ presupuesto CD</th><th></th></tr></thead><tbody>
+          ${pend.map(x => `<tr><td>${e_(x.recurso)}<div class="nota" style="margin:0">${e_(x.fuente || "")}</div></td><td>${e_(x.precio)} / ${e_(x.unidad)}</td>
+            <td>${e_(x.partidas.join(", "))}</td><td>${x.delta_cd >= 0 ? "+" : ""}${sol(x.delta_cd)}</td>
+            <td>${escribe() ? `<button class="btn sm pri" data-aprobar="${e_(x.id)}">Aprobar</button>` : ""}</td></tr>`).join("")}</tbody></table>` : ""}
+        ${r.versiones.length ? `<div class="lbl" style="margin-top:8px">Historial de precios</div><table><tbody>${r.versiones.map(x => `<tr><td><b>v${x.n}</b></td>
+          <td class="nota">${e_(fh(x.fecha))}</td><td>${e_(x.autor)}</td><td>${e_(x.partidas.join(", "))}<div class="nota" style="margin:0">${e_(x.nota)}</div></td>
+          <td>${x.delta_cd_presupuesto >= 0 ? "+" : ""}${sol(x.delta_cd_presupuesto)}</td></tr>`).join("")}</tbody></table>` : ""}
+        <div class="fila" style="margin:10px 0 0;gap:8px;flex-wrap:wrap;align-items:center">
+          <a class="btn sm" href="/api/revit/paquete.zip" download>⬇ Paquete para Revit</a>
+          <span class="nota" style="margin:0">${rv.partidas_cambiadas ? `${rv.partidas_cambiadas} partida(s) y ${rv.elementos_cambiados} elemento(s) con VZ_Monto_Contractual nuevo (Δ ${sol(rv.delta_monto)})` : "Revit ya tiene estos precios (sin cambios respecto del contrato)"}</span></div>
+        ${rv.huerfanos.length ? `<div class="ia-mal" style="margin-top:6px">⚠ ${rv.huerfanos.length} elemento(s) con avance ya no existen en este modelo (${sol(rv.monto_cd)} no se cuentan): ${e_(rv.huerfanos.slice(0, 8).map(h => h.id).join(", "))}</div>` : ""}`;
+      $q("#iaPreciosC").querySelectorAll("[data-aprobar]").forEach(b => b.onclick = async () => {
+        const nota = prompt("Nota de la aprobación (queda en el historial):", "Cotización aprobada"); if (nota === null) return;
+        try { const a = await pide("/api/precios/aprobar", {revision: b.dataset.aprobar, nota});
+          aviso(`Precios v${a.n} vigentes: ${a.cambios.length} partida(s)`); IA.costos = null; if (typeof cargarDatos === "function") await cargarDatos(); pintarPrecios(); contarPendiente();
+        } catch (err) { alert(err.message); }
+      });
+    } catch (err) { $q("#iaPreciosC").innerHTML = e_(err.message); }
+  }
+  async function importarAvanceRevit(archivo) {
+    try {
+      const registros = JSON.parse(await archivo.text());
+      const r = await pide("/api/revit/importar-avance", {registros});
+      const t = r.cambios.hay_cambios ? r.cambios.texto.join(" ") : "Es igual al borrador actual.";
+      if (!r.cambios.hay_cambios) return alert(t);
+      if (!confirm(`Avance desde Revit:\n${t}${r.elementos_fuera_del_modelo.length ? `\n⚠ ${r.elementos_fuera_del_modelo.length} elemento(s) no existen en este modelo.` : ""}\n\n¿Reemplazar el borrador con este avance? (lo compartido no cambia)`)) return;
+      await pide("/api/revit/importar-avance", {registros, aplicar: true});
+      aviso("Avance de Revit importado al borrador"); if (typeof cargarDatos === "function") await cargarDatos(); contarPendiente();
+    } catch (err) { alert(err.message); }
+  }
+
   /* ================================================================ enganche con el panel */
   function envolver(nombre, extra) {
     const orig = window[nombre] || eval(nombre);            // las funciones del panel son globales
@@ -796,8 +926,8 @@
   }
   envolver("pControl", pintarAuditoria);
   envolver("pParte", () => { pintarParte(); pintarDron(); });
-  envolver("pValorizaciones", () => { pintarSemaforo(); pintarCostos(); });
-  envolver("pConfig", pintarTraza);
+  envolver("pValorizaciones", () => { pintarSemaforo(); pintarCostos(); pintarPrecios(); });
+  envolver("pConfig", () => { pintarTraza(); pintarVersiones(); });
   /* ================================================================ SELECTOR DE MODELO Y VERSIÓN (cabecera) */
   async function selectorModelo() {
     let r; try { r = await pide("/api/modelos"); } catch (_) { return; }
@@ -817,6 +947,6 @@
     if (m && m.versiones[0].version !== actual.version) aviso(`Estás viendo la versión ${actual.version}; la vigente es ${m.versiones[0].version}`);
   }
   selectorModelo();
-  pide("/api/ia/estado").then(st => { IA.estado = st; }).catch(() => {});
+  pide("/api/ia/estado").then(st => { IA.estado = st; barraVersiones(); }).catch(() => {});
   if (typeof S !== "undefined" && S.datos) pintar();
 })();
