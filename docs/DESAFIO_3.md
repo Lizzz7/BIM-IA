@@ -30,9 +30,13 @@ Un precio menor no implica mejor alternativa ni autoriza reducir calidad.
 ## Arquitectura real de esta entrega
 
 ```text
-frontend/                       HTML, CSS, JavaScript: presentación e interacción
+1_Panel/index.html              MISMA interfaz, ocho páginas y visor WebGL
+nexo/web/proyectos.js            selector compartido y reintentos del registro
+nexo/web/proyecto_desafio.js     servicios oficiales dentro de las páginas existentes
     ↓ HTTP
-nexo/api/desafio.py              permisos, validación de solicitudes, respuestas
+nexo/api/http.py                 rutas comunes y panel original
+nexo/api/desafio_panel.py        puente al contrato de datos y geometría del panel
+nexo/api/desafio.py              permisos y acciones del desafío
     ↓ composición
 nexo/bootstrap.py               selecciona adaptador y caso de uso
     ↓
@@ -44,6 +48,7 @@ presupuestos/dominio/
 integraciones/desafio_3/
     adaptador.py                traducción de familias y materiales a mediciones
     contraste.py                contraste completo de tablas CSV/Excel/JSON
+    panel.py                    ModeloDesafio con el MISMO contrato del proyecto anterior
 
 proyectos/infraestructura/
     publicaciones_desafio.py    decisiones, ensayos y fotografías publicadas
@@ -54,9 +59,26 @@ uso recibe un cargador de proyecto; otros adaptadores pueden producir el mismo
 contrato. No es un importador universal: un formato o criterio nuevo necesita
 adaptación y pruebas. Proyectos con otras reglas necesitan estrategias explícitas.
 
-El frontend nuevo está separado, sin introducir un framework ni otro servidor.
-El panel heredado y sus enganches se conservan; no se presenta como terminada su
-migración completa a `frontend/`. Tampoco se añaden bases de datos o microservicios.
+No hay un frontend alternativo. Se conservan el mismo diseño, tema, navegación,
+visor, gráficos y formularios del panel. Las extensiones presentan los datos
+oficiales en las páginas existentes. Separar responsabilidades no implica
+reemplazar la interfaz. No se añaden frameworks, bases de datos o microservicios.
+
+El selector compartido permite ir y volver entre proyectos y entre V01/V02.
+Los IDs originales se conservan; los enteros del visor son alias técnicos
+estables y se identifican como tales, no como IDs de Revit. El registro manual
+usa `/api/metrado` y el mismo caso de uso transaccional del proyecto anterior.
+
+Cotizaciones y variaciones conserva su pantalla y casos de uso originales mediante
+`CatalogoDesafio`. Los recursos se distinguen por APU para no fusionar especificaciones
+o precios distintos. Se admiten propuestas documentadas sobre recursos independientes,
+sin activar precios oficiales. No se cotiza cemento sin consumo desagregado ni mano
+de obra sin implementar su dependencia con herramientas (%MO).
+
+El visor existente dibuja 80 columnas, 116 vigas y cuatro losas reconstruidas
+paramétricamente, con sus huecos. Sus volúmenes se contrastan contra los
+metrados oficiales. ARQ/MEP sin coordenadas se muestran por partida y detalle,
+no con ubicaciones ficticias. No es un IFC ni un levantamiento real.
 
 ### Contrato de proyecto
 
@@ -233,15 +255,20 @@ no es tiempo ahorrado. El formulario guarda datos declarados, no valida el ensay
 ## Uso y permisos
 
 1. Ejecutar los comandos de la raíz descritos en README.
-2. Abrir `/proyectos/desafio-3`.
+2. Abrir `/` y seleccionar Desafío 3 en el selector Modelo.
 3. Si se configuraron claves, entrar por `/entrar?token=...` y volver al proyecto.
-4. Revisar cantidades, auditoría, comparación y fuentes.
-5. Conservar decisiones justificadas; publicar.
-6. Abrir la misma URL en una sesión sin clave para la vista del cliente.
+4. Usar Inicio → Visor → Partidas → Parte diario → Cronograma →
+   Valorizaciones → Control → Configuración, sin cambiar de aplicación.
+5. Revisar cantidades y registrar partes manuales con los formularios originales.
+   Cronograma indica que no fue suministrado; no hereda el del edificio anterior.
+6. Conservar decisiones en Control y pulsar Compartir cambios.
+7. Abrir `/` en otra sesión sin clave y seleccionar el desafío para la vista cliente.
 
-Sin claves, la aplicación conserva su modo local de ingeniero. «Cliente (vista
-previa)» es una presentación, no una prueba de autorización. Los lectores sin
+Sin claves, la aplicación conserva su modo local de ingeniero. Los lectores sin
 publicación reciben un estado vacío. Las rutas POST rechazan lectores.
+`/proyectos/desafio-3` solo redirige a la raíz y selecciona el proyecto.
+Las publicaciones incluyen datos, geometría y registros manuales congelados.
+Los nueve registros académicos nunca se convierten en ejecución real.
 
 API:
 
@@ -255,7 +282,7 @@ POST /api/proyectos/desafio-3/ensayos     alcance, tiempos, procedimiento
 
 Las publicaciones del desafío son distintas de las versiones de avance del
 proyecto anterior. En esta entrega el cliente consulta la última publicación;
-no hay selector de publicaciones históricas en la interfaz nueva.
+no hay selector de publicaciones históricas del desafío en esta entrega.
 
 ## Persistencia y confiabilidad
 
@@ -296,18 +323,27 @@ el desafío no depende de vuelos, entrenamiento propio o evidencia inventada.
 
 - Medir productividad con personas y tareas equivalentes.
 - Evaluar un proveedor LLM real, calidad y costo de respuestas.
-- Navegar desde este inspector a una geometría 3D oficial verificada, si se aporta;
-  el botón actual abre el **detalle del elemento**, no promete un modelo inexistente.
-- Migración completa del frontend heredado y selección unificada de proyectos.
+- Incorporar un IFC o captura real si se aporta, sin confundirlos con la geometría
+  paramétrica académica que ya se visualiza.
+- Configurar cronograma, evidencia de dron e interpretación de partes específica
+  antes de habilitarlos: no ejecutar simulaciones calibradas para el edificio anterior.
 - Rentabilidad, demanda, ventas, costos reales y alternativas constructivas:
   requieren datos y evaluación adicional; no forman parte de esta implementación.
 
 Pruebas: `python -m unittest discover -s tests -v`.
 Recorrido Chromium: `python tests/navegador_desafio.py` (Playwright opcional).
 
-Validación de esta entrega: 39 pruebas de `tests/` aprobadas, 14 pruebas heredadas
+Validación inicial: 39 pruebas de `tests/` aprobadas, 14 pruebas heredadas
 de IA, seis de costos y tres de escaneo sintético. Prueba IFC real omitida
 explícitamente por ausencia del archivo. Chromium verifica lector sin borrador,
 inspector del elemento, asistente sin proveedor, decisión, publicación, lectura
-del cliente y presentación móvil. Esto no sustituye el ensayo de productividad
+del cliente. La corrección añade regresión de la misma interfaz/tema/navegación,
+los ocho pasos, cambio de proyecto ida/vuelta, versiones, geometría con huecos,
+registro nativo y publicación congelada. Esto no sustituye el ensayo de productividad
 ni la evaluación de IA externa.
+
+Tras la corrección: **44 pruebas de la suite principal aprobadas** y ambos
+recorridos Chromium (proyecto anterior y desafío). Se comprobaron también el
+formato nativo con capítulos oficiales y la cotización por el mismo formulario.
+El Dockerfile copia el panel y las fuentes del build actual; la construcción
+Docker no fue ejecutada en esta validación.

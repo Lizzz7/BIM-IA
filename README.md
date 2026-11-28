@@ -31,16 +31,22 @@ El comando anterior `python nexo-ia/servidor.py` sigue siendo compatible.
 **NEXO ayuda a minimizar errores de cantidades y costos, automatizar revisiones y
 tomar decisiones mejor sustentadas.** El proyecto anterior se conserva.
 
-Abre **http://127.0.0.1:8770/proyectos/desafio-3**, o usa el enlace del panel.
+Abre **http://127.0.0.1:8770/** y elige **Desafío 3** en el selector **Modelo**.
+**Es el mismo programa, interfaz, navegación y visor del proyecto anterior.**
+No hay una segunda aplicación ni un enlace flotante.
 
 1. Selecciona V01 o V02 y revisa el presupuesto **del alcance académico**.
 2. Revisa los nueve registros: duplicidad, partida ausente, unidad, precio y parcial.
-3. Pulsa **Comprobar** para ir al elemento, fórmulas, variables, vanos y fuentes.
-4. Compara cantidades, precios y reclasificaciones; el gráfico enlaza a las mediciones.
-5. Conserva decisiones justificadas y publica una fotografía para el cliente.
-6. Descarga el informe JSON con todas las mediciones y referencias.
+3. En **Control**, pulsa **Ver elemento** para abrir el detalle del visor con fórmulas y fuentes.
+4. En **Partidas**, registra metrados con el formulario original; el **Parte diario** muestra esos registros.
+5. En **Valorizaciones**, compara cantidades, precios y reclasificaciones V01/V02.
+6. Conserva decisiones en **Control** y usa **Compartir cambios** para publicar al cliente.
+7. En **Inicio/Configuración**, descarga el sustento completo.
 
-Frontend separado en `frontend/`, backend modular en `nexo/`, mismo servidor.
+Frontend existente en `1_Panel/` y extensiones en `nexo/web/`; backend modular en `nexo/`.
+La separación es de responsabilidades, **no de experiencia de usuario**.
+El visor reconstruye 200 elementos estructurales con huecos de losa; las otras
+320 muestras no tienen coordenadas y se consultan por partida/detalle, sin ubicaciones inventadas.
 Los nueve originales están en `desafio_3/`; no se genera extracción TXT.
 Se contrastan todas las filas de tablas solapadas CSV/Excel/JSON antes de calcular.
 Un conflicto entre fuentes bloquea el procesamiento.
@@ -59,9 +65,10 @@ NEXO_INGENIEROS='ingeniera:CLAVE_LOCAL_NO_REUTILIZADA' .venv/bin/python -m nexo.
 ```
 
 Entra por `/entrar?token=CLAVE_LOCAL_NO_REUTILIZADA` y después abre el nuevo proyecto.
-El cliente abre `/proyectos/desafio-3` en otra sesión sin clave: solo ve la última
-publicación; si no existe, no recibe el borrador. La opción «Cliente (vista previa)»
-del ingeniero cambia la presentación, **no sus permisos**.
+El cliente abre `/`, selecciona **Desafío 3** en otra sesión sin clave y solo ve
+la última publicación. Si no existe, no recibe el borrador por las rutas de
+datos ni geometría. `/proyectos/desafio-3` se conserva únicamente como redirección
+al panel original. Cambiar proyecto o versión recarga ese mismo panel.
 
 Estado aislado en `.nexo-local/desafio-3/`, configurable con `NEXO_ESTADO_DESAFIO`.
 No se migra ni se reutiliza el estado del edificio anterior.
