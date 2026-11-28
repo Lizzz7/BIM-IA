@@ -433,7 +433,7 @@ def guardar_vista(nube, rgb, comp, max_puntos=700_000):
 
 def vista_binaria():
     """[uint32 n][float32 xyz·n·3][uint8 rgb·n·3][uint8 dist_cm·n][uint8 estado·n]  (estado 5 = fuera del modelo)."""
-    p = D.estado() / "escaneo_nube.npz"
+    p = ruta_nube()
     if not p.exists():
         raise LookupError("Todavía no hay una nube procesada para este modelo")
     z = np.load(p)
@@ -441,12 +441,18 @@ def vista_binaria():
 
 
 def vista_ply(ruta):
-    z = np.load(D.estado() / "escaneo_nube.npz")
+    z = np.load(ruta_nube())
     nube_io.escribir_ply(ruta, z["xyz"], z["rgb"])
 
 
 # ---------------------------------------------------------------- punto de entrada
 _ultimo_sim = contextvars.ContextVar("escaneo_simulado", default=None)   # la simulación lo fija; nada va a disco
+_nube_sim = contextvars.ContextVar("nube_en_vista", default=None)        # una versión de avance compartida fija su nube
+
+
+def ruta_nube():
+    """Nube alineada del visor: la del borrador o, al ver una versión compartida, la que se guardó con ella."""
+    return _nube_sim.get() or D.estado() / "escaneo_nube.npz"
 
 
 def procesar(nube, fecha=None, nombre="nube", verdad=None, alinear=True, rgb=None, guardar=True):
@@ -507,14 +513,14 @@ def historial():
 def ultimo():
     sim = _ultimo_sim.get()
     if sim is not None:
-        return sim
+        return sim or None                         # {} = «sin escaneo» (versión compartida antes del primer vuelo)
     p = D.estado() / "escaneo_ultimo.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
 def vista_ply_bytes():
     import io
-    z = np.load(D.estado() / "escaneo_nube.npz") if (D.estado() / "escaneo_nube.npz").exists() else None
+    z = np.load(ruta_nube()) if ruta_nube().exists() else None
     if z is None:
         raise LookupError("Todavía no hay una nube procesada para este modelo")
     b = io.BytesIO()

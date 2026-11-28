@@ -263,5 +263,6 @@ def cambio_version():
         if abs(b - a) >= 0.01:
             cambios.append({"item": it, "desc": (pb.get(it) or pa.get(it))["desc"], "antes": r2(a), "despues": r2(b), "diferencia": r2(b - a)})
     cd_a = r2(sum(r2(p["metrado"] * p["pu"]) for p in pa.values()))
-    return {"version_anterior": ant.version, "version": m.version, "cd_anterior": cd_a, "cd": bac(), "diferencia": r2(bac() - cd_a),
+    cd_b = r2(sum(r2(p["metrado"] * p["pu"]) for p in pb.values()))      # contrato vs contrato: sin precios aprobados
+    return {"version_anterior": ant.version, "version": m.version, "cd_anterior": cd_a, "cd": cd_b, "diferencia": r2(cd_b - cd_a),
             "cambios": sorted(cambios, key=lambda c: -abs(c["diferencia"]))[:30]}

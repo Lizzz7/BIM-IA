@@ -68,6 +68,30 @@ El ML y la auditoría de la versión nueva se calculan en segundo plano al publi
 | `NEXO_MODELO_DEFECTO=…` | Obra que ve quien entra sin haber elegido |
 Sin `NEXO_TOKEN` (modo local) se puede escribir libremente.
 
+## Roles y versiones de avance («Compartir cambios») · `nexo/modulos/avances/aplicacion/versiones.py`
+
+Dos roles, sin base de datos:
+
+| Rol | Cómo entra | Qué puede |
+|---|---|---|
+| **Ingeniero** (opera el dron) | una vez con `/entrar?token=<su clave>`; claves en `NEXO_INGENIEROS="ana:clave1,luis:clave2"` (o `NEXO_TOKEN`, autor «equipo») | registrar, subir nubes, decidir hallazgos y **⇪ Compartir cambios** |
+| **Lector** (personal de obra) | abre el link, sin clave | ve todo (panel, costos, auditoría, dron, visor) de la **última versión compartida**, nunca el borrador |
+
+Funciona como git:
+- **Borrador:** lo que los ingenieros van registrando, con dron, chat o panel.
+- **⇪ Compartir cambios** (en la cabecera): muestra qué cambió (elementos, S/, SPI, vuelo del dron, alertas, hallazgos revisados). Pide una nota y crea la **versión N** inmutable en `estado/<obra>/avances/`.
+- **Enlace `/v/<código>`:** cualquiera que lo tenga ve exactamente esa versión, en solo lectura, aunque sea ingeniero. La cinta dorada lo indica y «Volver al borrador» sale de la vista.
+- **Configuración › Versiones de avance:** historial con autor, nota, valorizado y Δ S/. «⬇ Revit» descarga `/api/registros.json?avance=N` para colorear el modelo con esa versión. El sello «cadena íntegra» muestra que nadie editó una versión: cada una guarda el hash de la anterior.
+
+API:
+- `POST /api/avance/compartir {nota}`
+- `GET /api/avance/versiones`
+- `GET /api/avance/versiones/<n>`
+- `GET /api/avance/pendiente`
+- `GET /api/avance/comparar?a=&b=`
+
+Prueba: `python tests/test_versiones_avance.py`.
+
 ## Deployment (link público)
 
 ```bash

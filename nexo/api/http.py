@@ -10,11 +10,14 @@ Variables de entorno
   PORT / NEXO_PUERTO, NEXO_HOST                  dónde escuchar (en la nube: NEXO_HOST=0.0.0.0)
   NEXO_SOLO_LECTURA=1                            nadie registra metrado ni decide (link de vitrina)
   NEXO_TOKEN=<secreto>                           para escribir hay que entrar una vez con /entrar?token=<secreto>
+  NEXO_INGENIEROS="ana:clave1,luis:clave2"       roles: con clave = ingeniero (registra, sube nubes, comparte);
+                                                 sin clave = lector (personal de obra: ve la última versión compartida)
   NEXO_TOKEN_ADMIN=<secreto>                     para publicar versiones: POST /api/admin/publicar (cabecera X-Nexo-Admin)
   NEXO_LLM_POR_MINUTO=30                         límite de llamadas a la IA por IP
   NEXO_MAX_NUBE_MB=400                           tamaño máximo de una nube de puntos o IFC subido (avance por dron)
   NEXO_LLM y las del proveedor                   ver nexo_ia/llm.py
 """
+import contextlib
 import gzip
 import hmac
 import io
@@ -37,6 +40,9 @@ from nexo_ia import (auditor, bitacora, consultas, costos, escaneo, exportar, if
 from nexo_ia.metrado import guardar_registros, registrar, sumas  # noqa: F401  (se re-exportan: pruebas y scripts)
 from nexo_ia import datos as D
 from nexo import bootstrap
+from nexo.modulos.avances.aplicacion import versiones
+from nexo.modulos.presupuestos.aplicacion import precios_vigentes
+from nexo.integraciones.revit import puente as revit
 
 AQUI = Path(__file__).resolve().parents[2] / "nexo-ia"
 JS = Path(__file__).resolve().parents[1] / "web" / "nexo_ia.js"
@@ -45,6 +51,8 @@ PUERTO = int(os.environ.get("PORT") or os.environ.get("NEXO_PUERTO") or 8770)
 SOLO_LECTURA = os.environ.get("NEXO_SOLO_LECTURA") == "1"
 TOKEN = os.environ.get("NEXO_TOKEN", "")
 TOKEN_ADMIN = os.environ.get("NEXO_TOKEN_ADMIN", "")
+INGENIEROS = {c.split(":", 1)[1].strip(): c.split(":", 1)[0].strip()                 # {clave: nombre}
+              for c in os.environ.get("NEXO_INGENIEROS", "").split(",") if ":" in c and c.split(":", 1)[1].strip()}
 LLM_POR_MINUTO = int(os.environ.get("NEXO_LLM_POR_MINUTO", "30"))
 MAX_ZIP = int(os.environ.get("NEXO_MAX_MB", "200")) * 1024 * 1024
 MAX_NUBE = int(os.environ.get("NEXO_MAX_NUBE_MB", "400")) * 1024 * 1024
@@ -54,6 +62,14 @@ candado = D.candado                          # un candado por (modelo, uso): un 
 
 
 # ---------------------------------------------------------------- emulación del complemento
+def claves():
+    """Claves de ingeniero vigentes: las personales de NEXO_INGENIEROS y, si existe, NEXO_TOKEN («equipo»)."""
+    c = dict(INGENIEROS)
+    if TOKEN:
+        c.setdefault(TOKEN, "equipo")
+    return c
+
+
 def datos_actuales():
     m = D.actual()
     d = json.loads(json.dumps(D.datos_base()))
@@ -77,18 +93,20 @@ def auditoria():
     mientras se audita, el resto del servidor (datos, 3D, otros modelos) sigue respondiendo."""
     m = D.actual()
     ult = D.estado() / "escaneo_ultimo.json"
-    clave = (m.version, m.huellas["version_datos"], D.ruta_registros().stat().st_mtime_ns,
-             ult.stat().st_mtime_ns if ult.exists() else 0)
+    v = versiones.en_vista()
+    clave = (m.version, m.huellas["version_datos"], precios_vigentes.vigentes()["n"]) + (
+        (("v", v["n"], v["hash"]),) if v else (D.ruta_registros().stat().st_mtime_ns, ult.stat().st_mtime_ns if ult.exists() else 0))
     with candado("auditoria"):
-        c = _aud.get(m.id)
+        c = _aud.get((m.id, v["n"] if v else None))
         if not c or c[0] != clave:
             t = time.time()
-            v = auditor.auditar()
-            v["calculado_en_ms"] = int((time.time() - t) * 1000)
-            _aud[m.id] = c = (clave, v)
-            bitacora.anotar("auditoria", n=len(v["hallazgos"]), impacto=v["impacto_total_soles"], ms=v["calculado_en_ms"])
+            res = auditor.auditar()
+            res["calculado_en_ms"] = int((time.time() - t) * 1000)
+            _aud[(m.id, v["n"] if v else None)] = c = (clave, res)
+            if not v:
+                bitacora.anotar("auditoria", n=len(res["hallazgos"]), impacto=res["impacto_total_soles"], ms=res["calculado_en_ms"])
     a = dict(c[1])
-    dec = bitacora.decisiones()
+    dec = versiones.decisiones()
     a["hallazgos"] = [dict(h, decision=dec.get(h["id"])) for h in a["hallazgos"]]
     a["modelo"] = m.resumen()
     return a
@@ -212,17 +230,55 @@ class Manejador(BaseHTTPRequestHandler):
                 out[k] = v
         return out
 
-    def puede_escribir(self):
+    def quien(self):
+        """(rol, nombre): «ingeniero» con clave válida (o en modo local sin claves), si no «lector»."""
         if SOLO_LECTURA:
-            return False
-        if not TOKEN:
-            return True                                       # modo local: sin token configurado
+            return "lector", None
+        c = claves()
+        if not c:
+            return "ingeniero", None                          # modo local: sin claves configuradas
         dado = self.cookies().get("nexo_token") or self.headers.get("X-Nexo-Token") or ""
-        return hmac.compare_digest(dado, TOKEN)
+        for clave, nombre in c.items():
+            if hmac.compare_digest(dado, clave):
+                return "ingeniero", nombre
+        return "lector", None
+
+    def puede_escribir(self):
+        return self.quien()[0] == "ingeniero" and versiones.en_vista() is None
 
     def exigir_escritura(self):
+        if versiones.en_vista() is not None:
+            raise PermissionError("Estás viendo una versión compartida (solo lectura). Sal de la vista para editar el borrador.")
         if not self.puede_escribir():
-            raise PermissionError("Solo lectura: entra con el enlace de acceso del equipo para registrar o decidir.")
+            raise PermissionError("Solo lectura: los ingenieros entran una vez con su enlace de acceso para registrar o decidir.")
+
+    def version_en_vista(self):
+        """Qué versión de avance ve esta petición: la del enlace compartido (cookie nexo_vista), la última compartida si
+        es un lector, o ninguna (borrador vivo) si es ingeniero."""
+        e = self.cookies().get("nexo_vista")
+        if e:
+            v = versiones.por_enlace(e)
+            if v:
+                return v
+        if self.quien()[0] == "lector":
+            return versiones.ultima()
+        return None
+
+    def con_vista(self, atender):
+        try:
+            u = urlparse(self.path)
+            self.elegir_modelo(parse_qs(u.query))
+            v = None if u.path.rstrip("/").lower() in ("/entrar", "/salir") or u.path.lower().startswith("/v/") \
+                else self.version_en_vista()
+        except Exception as ex:          # noqa: BLE001
+            self._error(ex)
+            return
+        with (versiones.vista(v) if v else contextlib.nullcontext()):
+            atender()
+
+    def base_url(self):
+        proto = self.headers.get("X-Forwarded-Proto") or "http"
+        return f"{proto}://{self.headers.get('Host') or f'{HOST}:{PUERTO}'}"
 
     def elegir_modelo(self, q):
         ck = self.cookies()
@@ -265,16 +321,46 @@ class Manejador(BaseHTTPRequestHandler):
 
     # ---------------- GET
     def do_GET(self):
+        self.con_vista(self._get)
+
+    def do_POST(self):
+        self.con_vista(self._post)
+
+    def _redirigir(self, cookies=()):
+        self.send_response(302)
+        self.send_header("Location", "/")
+        self.send_header("Cache-Control", "no-store")
+        for c in cookies:
+            self.send_header("Set-Cookie", c)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _get(self):
         u = urlparse(self.path)
         ruta, q = u.path.rstrip("/").lower(), parse_qs(u.query)
         try:
-            if ruta == "/entrar":                         # enlace de acceso del equipo: deja una cookie y vuelve al panel
-                ok = TOKEN and hmac.compare_digest((q.get("token") or [""])[0], TOKEN)
-                self._cabeceras(302, "text/plain", 0, extra={"Location": "/",
-                                **({"Set-Cookie": f"nexo_token={TOKEN}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"} if ok else {})})
-                self.end_headers()
+            if ruta == "/entrar":                         # enlace de acceso del ingeniero: deja una cookie y vuelve al panel
+                dado = (q.get("token") or [""])[0]
+                ok = next((c for c in claves() if dado and hmac.compare_digest(dado, c)), None)
+                self._redirigir([f"nexo_token={ok}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000",
+                                 "nexo_vista=; Path=/; Max-Age=0"] if ok else [])
                 return
+            if ruta == "/salir":                          # vuelve a lector (o sale de la vista de una versión)
+                self._redirigir(["nexo_token=; Path=/; Max-Age=0", "nexo_vista=; Path=/; Max-Age=0"]
+                                if "todo" in q else ["nexo_vista=; Path=/; Max-Age=0"])
+                return
+            if u.path.lower().startswith("/v/"):          # enlace compartido de una versión de avance
+                enlace = u.path[3:].strip("/")
+                for mm in D.listar():
+                    D.usar(mm["id"])
+                    v = versiones.por_enlace(enlace)
+                    if v:
+                        self._redirigir([f"nexo_vista={enlace}; Path=/; SameSite=Lax",           # dura lo que la sesión del navegador
+                                         f"nexo_modelo={mm['id']}; Path=/; SameSite=Lax; Max-Age=2592000"])
+                        return
+                raise LookupError("El enlace no corresponde a ninguna versión compartida.")
             m = self.elegir_modelo(q)
+            v = versiones.en_vista()
             if ruta in ("", "/index.html"):
                 extra = {}
                 if "modelo" in q:                          # ?modelo=X deja la elección guardada
@@ -296,7 +382,9 @@ class Manejador(BaseHTTPRequestHandler):
             elif ruta == "/api/ping":
                 self._enviar(200, {"ok": True, "version": "nexo-ia", "modelo": m.id, "version_modelo": m.version})
             elif ruta == "/api/datos":
-                self._enviar_cache(cacheado("datos", D.ruta_registros().stat().st_mtime_ns, datos_actuales))
+                self._enviar_cache(cacheado(f"datos@{v['n']}" if v else "datos",
+                                            (v["hash"] if v else D.ruta_registros().stat().st_mtime_ns, precios_vigentes.vigentes()["n"]),
+                                            datos_actuales))
             elif ruta == "/api/geometria":
                 # Misma URL para todos los modelos: se usa ETag = versión de datos. El navegador revalida y, si no
                 # cambió, recibe 304 sin cuerpo (no se vuelve a bajar el 3D); si cambió de modelo, recibe el nuevo.
@@ -309,12 +397,50 @@ class Manejador(BaseHTTPRequestHandler):
             elif ruta == "/api/modelos":
                 self._enviar(200, {"ok": True, "actual": m.resumen(), "modelos": D.listar()})
             elif ruta == "/api/registros.json":           # mismo formato que registros_<modelo>.json del complemento
-                self._enviar(200, D.ruta_registros().read_bytes(), extra={
-                    "Content-Disposition": f'attachment; filename="registros_{m.id}-{m.version}.json"'})
+                n_av = (q.get("avance") or [None])[0]       # ?avance=N: los registros de esa versión compartida (para Revit)
+                if n_av:
+                    cuerpo, suf = json.dumps(versiones.leer(int(n_av))["registros"], ensure_ascii=False).encode(), f"-avance{int(n_av)}"
+                elif v:
+                    cuerpo, suf = json.dumps(D.leer_registros(), ensure_ascii=False).encode(), f"-avance{v['n']}"
+                else:
+                    cuerpo, suf = D.ruta_registros().read_bytes(), ""
+                self._enviar(200, cuerpo, extra={"Content-Disposition": f'attachment; filename="registros_{m.id}-{m.version}{suf}.json"'})
             elif ruta == "/api/ia/estado":
+                rol, nombre = self.quien()
+                ult = versiones.indice()[-1:] or [None]
                 self._enviar(200, {"ok": True, "llm": llm.descripcion(), "llm_activo": llm.disponible(),
                                    "solo_lectura": SOLO_LECTURA, "puede_escribir": self.puede_escribir(),
+                                   "rol": rol, "nombre": nombre, "roles_activos": bool(claves()),
+                                   "version_vista": versiones.ficha(v) if v else None, "ultima_version": ult[0],
+                                   "por_enlace": bool(v and self.cookies().get("nexo_vista")),
                                    "modelo": m.resumen(), "huellas": m.huellas, "modelos_ml": auditoria()["modelos"]})
+            elif ruta == "/api/avance/versiones":        # historial de versiones compartidas + integridad de la cadena
+                self._enviar(200, {"ok": True, "versiones": versiones.indice()[::-1], "cadena": versiones.verificar_cadena()})
+            elif ruta.startswith("/api/avance/versiones/"):
+                self._enviar(200, {"ok": True, **versiones.ficha(versiones.leer(int(ruta.rsplit("/", 1)[1])))})
+            elif ruta == "/api/avance/pendiente":         # lo que el borrador tiene y aún no se compartió (solo ingenieros)
+                if v or self.quien()[0] != "ingeniero":
+                    raise PermissionError("Solo los ingenieros ven el borrador.")
+                self._enviar(200, {"ok": True, **versiones.pendiente()})
+            elif ruta == "/api/precios":                  # P.U. vigentes: historial de aprobaciones y cotizaciones por aprobar
+                pv = precios_vigentes.vigentes()
+                self._enviar(200, {"ok": True, "vigente": {k: pv[k] for k in ("n", "fecha", "autor")},
+                                   "versiones": precios_vigentes.indice()[::-1], "cadena": precios_vigentes.verificar_cadena(),
+                                   "revisiones": precios_vigentes.revisiones()})
+            elif ruta == "/api/revit/parametros.json":    # parametros_revit_<modelo>.json con el P.U. vigente (Dynamo / NexoAplicarVZ)
+                d, info = revit.parametros_revit()
+                self._enviar(200, json.dumps(d, ensure_ascii=False, indent=1).encode(), extra={
+                    "Content-Disposition": f'attachment; filename="parametros_revit_{d["modelo"]}.json"'})
+            elif ruta == "/api/revit/paquete.zip":        # lo mismo + aplicar.json + instrucciones
+                cuerpo, info = revit.paquete_zip()
+                self._enviar(200, cuerpo, "application/zip", extra={
+                    "Content-Disposition": f'attachment; filename="revit_{m.id}_precios_v{info["version_precios"]}.zip"'})
+            elif ruta == "/api/revit/resumen":
+                self._enviar(200, {"ok": True, **revit.parametros_revit()[1], **revit.huerfanos()})
+            elif ruta == "/api/avance/comparar":
+                a, b = int((q.get("a") or [0])[0]), int((q.get("b") or [0])[0])
+                self._enviar(200, {"ok": True, "a": a, "b": b,
+                                   **versiones.diferencia(versiones.leer(a) if a else None, versiones.leer(b))})
             elif ruta == "/api/ia/auditoria":
                 self._enviar(200, {"ok": True, **auditoria()})
             elif ruta == "/api/ia/escaneo":               # último escaneo procesado de este modelo
@@ -336,7 +462,10 @@ class Manejador(BaseHTTPRequestHandler):
                 self._enviar(200, {"ok": True, "eventos": bitacora.leer(min(int((q.get("n") or [200])[0]), 2000),
                                                                        (q.get("tarea") or [None])[0])})
             elif ruta == "/api/ia/escaneo/historial":
-                self._enviar(200, {"ok": True, "escaneos": escaneo.historial()})
+                h = escaneo.historial()
+                if v:                                     # en una versión compartida: solo los vuelos hasta ese momento
+                    h = [x for x in h if x["procesado"] <= v["fecha"]]
+                self._enviar(200, {"ok": True, "escaneos": h})
             elif ruta == "/api/ia/costos":                # costos y presupuesto (mismas fórmulas que el panel) + IA
                 corte = (q.get("corte") or [None])[0]
                 self._enviar(200, {"ok": True, **costos.resumen(corte[:10] if corte else None,
@@ -366,7 +495,7 @@ class Manejador(BaseHTTPRequestHandler):
             self._error(ex)
 
     # ---------------- POST
-    def do_POST(self):
+    def _post(self):
         u = urlparse(self.path)
         ruta, q = u.path.rstrip("/").lower(), parse_qs(u.query)
         try:
@@ -418,10 +547,23 @@ class Manejador(BaseHTTPRequestHandler):
             if not isinstance(ped, dict):
                 raise ValueError("Se esperaba un objeto JSON.")
             self.elegir_modelo(q)
-            if ruta == "/api/metrado":
+            if ruta == "/api/precios/aprobar":           # el ingeniero aprueba una cotización (o P.U. manuales) → precios vigentes
+                self.exigir_escritura()
+                self._enviar(200, precios_vigentes.aprobar(self.quien()[1] or (ped.get("autor") or "")[:80] or self.ip(),
+                                                           ped.get("nota", ""), ped.get("revision"), ped.get("cambios")))
+            elif ruta == "/api/revit/importar-avance":    # registros_<modelo>.json de Revit → borrador (aplicar=false: solo muestra)
+                if ped.get("aplicar"):
+                    self.exigir_escritura()
+                self._enviar(200, revit.importar_avance(ped.get("registros"), bool(ped.get("aplicar")), self.quien()[1] or self.ip()))
+            elif ruta == "/api/avance/compartir":          # «Compartir cambios»: crea la versión N y su enlace
+                self.exigir_escritura()
+                with candado("escaneo"):
+                    self._enviar(200, versiones.compartir(self.quien()[1] or (ped.get("autor") or "")[:80] or self.ip(),
+                                                          ped.get("nota", ""), auditoria(), self.base_url()))
+            elif ruta == "/api/metrado":
                 if not ped.get("simular"):
                     self.exigir_escritura()
-                ped["_usuario"] = self.ip()
+                ped["_usuario"] = self.quien()[1] or self.ip()
                 self._enviar(200, registrar(ped))
             elif ruta == "/api/presupuestos/cotizar":
                 self._enviar(200, bootstrap.proponer_cotizacion(ped))
@@ -437,7 +579,8 @@ class Manejador(BaseHTTPRequestHandler):
                     raise ValueError("decision debe ser aceptado, descartado o pendiente")
                 h = hallazgo_por_id(ped["id"])
                 ev = bitacora.anotar("decision", hallazgo=h["id"], regla=h["regla"], decision=ped["decision"],
-                                     motivo=(ped.get("motivo") or "")[:500], usuario=(ped.get("usuario") or "anónimo")[:80],
+                                     motivo=(ped.get("motivo") or "")[:500],
+                                     usuario=(self.quien()[1] or ped.get("usuario") or "anónimo")[:80],
                                      ip=self.ip(), impacto_soles=h["impacto_soles"])
                 self._enviar(200, {"ok": True, "evento": ev})
             elif ruta == "/api/ia/simulacion":           # SOLO SIMULACIÓN: no escribe nada (permitida en solo lectura)
@@ -500,7 +643,8 @@ def main():
             except Exception as ex:  # noqa: BLE001
                 print(f"[escaneo] {mm['id']}: {ex}")
     threading.Thread(target=precalentar_escaneo, daemon=True).start()
-    modo = "SOLO LECTURA" if SOLO_LECTURA else ("escritura con token" if TOKEN else "escritura abierta (modo local)")
+    modo = "SOLO LECTURA" if SOLO_LECTURA else (f"roles: {len(claves())} clave(s) de ingeniero, el resto lectores" if claves()
+                                                else "escritura abierta (modo local)")
     srv = ThreadingHTTPServer((HOST, PUERTO), Manejador)
     srv.daemon_threads = True
     print(f"Abre http://{'127.0.0.1' if HOST in ('0.0.0.0', '') else HOST}:{PUERTO}   [{modo}]")
