@@ -54,12 +54,12 @@ def parametros_revit():
                 cambio = True
         n_el += cambio
     d["generado"] = f"{d.get('generado', '')} · precios vigentes v{v['n']} ({(v['fecha'] or '')[:10]}, {v['autor']})"
-    d["nota"] = (d.get("nota") or "") + f" P.U. vigentes: versión de precios {v['n']} aprobada en NEXO."
+    d["nota"] = (d.get("nota") or "") + f" P.U. vigentes: versión de precios {v['n']} aprobada en BIMbo."
     d["version_precios"] = v["n"]
     return d, {"version_precios": v["n"], "partidas_cambiadas": len(delta), "elementos_cambiados": n_el, "delta_monto": costos.r2(total)}
 
 
-LEEME = """NEXO OBRA · paquete para Revit ({modelo}, precios vigentes v{n})
+LEEME = """BIMbo · paquete para Revit ({modelo}, precios vigentes v{n})
 
 Contiene parametros_revit_{modelo}.json con el P.U. vigente y VZ_Monto_Contractual recalculado
 ({partidas} partida(s) con precio nuevo, {elementos} elemento(s) con monto nuevo, Δ {delta} S/ de costo directo).

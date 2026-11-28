@@ -23,7 +23,7 @@
   }
   function descargar(datos){
     const u = URL.createObjectURL(new Blob([JSON.stringify(datos,null,2)],{type:"application/json"}));
-    const a = document.createElement("a");a.href=u;a.download="NEXO_revision_presupuesto.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+    const a = document.createElement("a");a.href=u;a.download="BIMbo_revision_presupuesto.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
   }
   async function accion(b, trabajo){
     b.disabled=true;

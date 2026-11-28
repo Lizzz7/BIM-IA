@@ -12,7 +12,7 @@ from datetime import datetime
 from nexo_ia import bitacora, costos, escaneo
 from nexo_ia import datos as D
 
-LEEME = """# NEXO OBRA · datos para Power BI ({obra} {version}, datos v.{vdatos}, generado {fecha})
+LEEME = """# BIMbo · datos para Power BI ({obra} {version}, datos v.{vdatos}, generado {fecha})
 
 Esquema estrella (montos en S/, costo directo salvo que diga otra cosa):
 

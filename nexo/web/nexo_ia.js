@@ -1,4 +1,4 @@
-/* NEXO OBRA · capa de IA integrada en el panel (lo inyecta nexo.api.http; el index.html del repo no cambia).
+/* BIMbo (antes NEXO OBRA) · capa de IA integrada en el panel (lo inyecta nexo.api.http; el index.html del repo no cambia).
    Se engancha a las funciones del panel: pControl, pParte, pValorizaciones, pConfig, resaltar, ir, cargarDatos. */
 (function () {
   "use strict";
@@ -28,10 +28,13 @@
   /* ---------------------------------------------------------------- estilos */
   const css = document.createElement("style");
   css.textContent = `
+  [id^="ia"]{--mut:#8291A8}
+  [id^="ia"] .inp,[id^="ia"] .ia-txt{border-color:#60739A}
   .ia-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;letter-spacing:.3px;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,rgba(229,184,105,.18),rgba(37,99,235,.18));border:1px solid rgba(229,184,105,.5);color:var(--gold)}
   .ia-met{font-size:10px;padding:1px 6px;border-radius:5px;border:1px solid var(--bd2);color:var(--tx2)}
   .ia-met.ml{border-color:#8b5cf6;color:#c4b5fd}.ia-met.det{border-color:var(--cob,#2563eb);color:#93c5fd}
   .ia-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+  button.ia-chip,button.ia-ej{font:inherit;color:inherit;text-align:start}
   .ia-chip{cursor:pointer;border:1px solid var(--bd2);border-radius:9px;padding:6px 10px;background:var(--elev);min-width:120px}
   .ia-chip.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
   .ia-chip b{display:block;font-size:15px}.ia-chip span{font-size:11px;color:var(--mut)}
@@ -43,7 +46,7 @@
   .ia-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:11.5px;margin-top:4px}.ia-kv div:nth-child(odd){color:var(--mut)}
   .ia-ok{color:#86efac}.ia-mal{color:#fca5a5}
   .ia-txt{width:100%;min-height:74px;resize:vertical;background:var(--bg);color:var(--tx);border:1px solid var(--bd2);border-radius:8px;padding:9px;font:inherit}
-  .ia-ej{cursor:pointer;font-size:11px;border:1px dashed var(--bd2);border-radius:999px;padding:2px 9px;color:var(--tx2)}
+  .ia-ej{cursor:pointer;font-size:11px;border:1px dashed var(--bd2);border-radius:999px;padding:2px 9px;color:var(--tx2);background:none}
   .ia-sem{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
   .ia-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
   .ia-kpi{border:1px solid var(--bd2);border-radius:10px;padding:9px 12px;background:var(--elev)}
@@ -65,17 +68,106 @@
   .ia-sim{background:var(--card,#111827);color:var(--tx);border:1px solid var(--bd2);border-radius:14px;width:min(980px,100%);padding:0 18px 16px}
   .ia-sim-cinta{margin:0 -18px;padding:7px 18px;background:repeating-linear-gradient(45deg,rgba(229,184,105,.25) 0 12px,rgba(229,184,105,.12) 12px 24px);color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.4px;border-radius:14px 14px 0 0}
   .ia-pasos{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
-  .ia-pasos div{cursor:pointer;text-align:center;font-size:11px;padding:6px 2px;border-radius:8px;border:1px solid var(--bd);color:var(--mut)}
-  .ia-pasos div span{display:block;font-size:15px;font-weight:700}
+  .ia-pasos button{font:inherit;background:none;cursor:pointer;text-align:center;font-size:11px;padding:6px 2px;border-radius:8px;border:1px solid var(--bd);color:var(--mut)}
+  .ia-pasos button span{display:block;font-size:15px;font-weight:700}
   .ia-pasos .on{border-color:var(--gold);color:var(--tx);box-shadow:0 0 0 1px var(--gold) inset}.ia-pasos .ok{color:#86efac;border-color:rgba(22,163,74,.5)}
   .ia-pasos .carga{border-color:var(--gold);color:var(--gold)}
   .ia-sim-c{min-height:300px}
   .ia-rol{margin-left:10px;display:inline-flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap}
   .ia-vista-cinta{position:sticky;top:0;z-index:9998;padding:6px 14px;text-align:center;font-size:12.5px;color:#1f2937;background:repeating-linear-gradient(45deg,#e5b869 0 14px,#f0cd8c 14px 28px)}
   .ia-vista-cinta a{color:#1f2937;font-weight:700;margin-left:10px}
+  /* tema global (botones, tarjetas, riel, cabecera, foco): nexo/web/bimbo.css */
+  .ia-chip:focus-visible,.ia-ej:focus-visible,.ia-pasos button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (hover:hover){.ia-chip:hover,.ia-ej:hover{border-color:var(--gold);color:var(--tx)}}
+  /* ===== chat ===== */
+  #iaParte h3{text-transform:none;letter-spacing:0;font-size:14px}
+  .bb-ven{position:fixed;z-index:9100;display:flex;flex-direction:column;min-width:320px;min-height:260px;max-width:100vw;max-height:100vh;resize:both;overflow:hidden;
+    background:linear-gradient(180deg,#141D31,#0E1524);border:1px solid rgba(232,188,110,.4);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.85)}
+  .bb-ven.max{left:12px!important;top:12px!important;width:calc(100vw - 24px)!important;height:calc(100vh - 24px)!important;resize:none}
+  .bb-ven-bar{display:flex;align-items:center;gap:6px;height:40px;flex:none;padding:0 8px 0 14px;cursor:move;user-select:none;border-bottom:1px solid var(--bd);background:rgba(7,11,20,.45)}
+  .bb-ven-tit{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bb-ven-b{width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--tx2);cursor:pointer;font-size:15px}
+  .bb-ven-b:hover{background:var(--hover);color:#fff} .bb-ven-b:focus-visible{outline:2px solid var(--gold)}
+  .bb-ven-cuerpo{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column}
+  .bb-ven-cuerpo > .card{margin:0!important;border:0;box-shadow:none;background:none;padding:0;flex:1;display:flex;flex-direction:column;min-height:0}
+  .bb-ven-cuerpo .bb-chat{flex:1;display:flex;flex-direction:column;min-height:0} .bb-ven-cuerpo .bb-chat .ia-chat{flex:1;max-height:none}
+  .bb-ven-cuerpo #iaNube{flex:1;display:flex;flex-direction:column;min-height:0} .bb-ven-cuerpo #iaNubeLienzo{flex:1;height:auto!important;min-height:300px}
+  .bb-aqui{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;border-style:dashed}
+  @media (prefers-reduced-motion:no-preference){.bb-ven:not([hidden]){animation:bb-ven .22s cubic-bezier(.2,0,0,1)} @keyframes bb-ven{from{opacity:0;transform:translateY(10px) scale(.98)}}}
+  .bb-chat{border:1px solid var(--bd);border-radius:14px;background:var(--bg);padding:10px}
+  .bb-chat .ia-chat{max-height:460px;padding:4px 4px 8px;scroll-behavior:smooth}
+  .ia-msg{gap:8px;align-items:flex-end}
+  .bb-av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#1a1405;background:linear-gradient(135deg,#E5B869,#F2D49B)}
+  .ia-msg.ia .ia-burb{border-bottom-left-radius:4px} .ia-msg.yo .ia-burb{border-bottom-right-radius:4px;background:#1e3a8a;border-color:#2b4fb8;color:#fff}
+  .ia-burb{border-radius:14px;padding:9px 13px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .bb-escribe{display:inline-flex;gap:4px;align-items:center;height:18px}
+  .bb-escribe i{width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:.35}
+  .bb-sug{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+  .bb-sug .ia-ej{font-size:12px;padding:5px 11px;border-style:solid;background:var(--elev)}
+  .bb-comp{display:flex;gap:6px;align-items:flex-end;margin-top:8px;padding:6px;border:1px solid #60739A;border-radius:12px;background:var(--surf)}
+  .bb-comp:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(229,184,105,.18)}
+  .bb-comp .ia-txt{border:0!important;background:transparent;min-height:40px;padding:8px;outline:none}
+  .bb-env{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:17px}
+  /* ===== movimiento: solo si el sistema no pide reducirlo ===== */
+  @keyframes bb-op{from{opacity:0}}
+  @media (prefers-reduced-motion:no-preference){
+    .ia-chip:active,.ia-ej:active{transform:scale(.96)}
+    .ia-msg.bb-nuevo{animation:bb-msg .2s ease-out both}
+    @keyframes bb-msg{from{opacity:0;transform:translateY(6px)}}
+    .bb-escribe i{animation:bb-pulso 1s ease-in-out infinite} .bb-escribe i:nth-child(2){animation-delay:.15s} .bb-escribe i:nth-child(3){animation-delay:.3s}
+    @keyframes bb-pulso{50%{opacity:1;transform:translateY(-3px)}}
+    .ia-sim-o:not([hidden]){animation:bb-op .2s ease-out} .ia-sim-o:not([hidden]) .ia-sim{animation:bb-dlg .25s ease-out}
+    @keyframes bb-dlg{from{opacity:0;transform:scale(.98)}}
+  }
+  @media (prefers-reduced-motion:reduce){.bb-chat .ia-chat{scroll-behavior:auto}}
   .ia-dec{font-size:10.5px;padding:1px 7px;border-radius:999px}.ia-dec.aceptado{background:rgba(22,163,74,.18);color:#86efac}.ia-dec.descartado{background:rgba(148,163,184,.15);color:var(--mut)}
   `;
   document.head.appendChild(css);
+
+  /* diálogo accesible sobre los overlays .ia-sim-o: rol, foco dentro, Escape cierra y devuelve el foco */
+  function dialogo(o, cerrar, titulo) {
+    const previo = document.activeElement;
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", titulo);
+    const fin = () => { cerrar(); if (previo && previo.focus) previo.focus(); };
+    o.onkeydown = ev => { if (ev.key === "Escape") { ev.preventDefault(); fin(); } };
+    setTimeout(() => { const f = o.querySelector("input:not([readonly]),button.pri,button"); if (f) f.focus(); }, 0);
+    return fin;
+  }
+
+  /* ventana flotante (chat, nube de puntos): se arrastra por la barra, se agranda, cambia de tamaño y cierra con Escape.
+     Recibe un nodo existente y lo MUEVE adentro (no lo copia): ids, estado y eventos se conservan; al cerrar se devuelve. */
+  let zVentana = 9100;
+  function ventana(id, titulo, nodo, {ancho = 460, alto = 620, alCerrar, icono = ""} = {}) {
+    let v = document.getElementById(id);
+    if (!v) {
+      v = document.createElement("section"); v.id = id; v.className = "bb-ven"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", titulo);
+      v.innerHTML = `<header class="bb-ven-bar"><span class="bb-ven-tit">${icono} ${e_(titulo)}</span><span style="flex:1"></span>
+        <button class="bb-ven-b" type="button" data-max aria-label="Agrandar o restaurar la ventana" title="Agrandar / restaurar">⤢</button>
+        <button class="bb-ven-b" type="button" data-cerrar aria-label="Cerrar la ventana ${e_(titulo)}" title="Cerrar (Esc)">✕</button></header><div class="bb-ven-cuerpo"></div>`;
+      const w = Math.min(ancho, innerWidth - 24), h = Math.min(alto, innerHeight - 24);
+      v.style.cssText = `width:${w}px;height:${h}px;left:${Math.max(12, innerWidth - w - 24)}px;top:${Math.max(12, innerHeight - h - 24)}px`;
+      document.body.appendChild(v);
+      const bar = v.querySelector(".bb-ven-bar");
+      bar.addEventListener("pointerdown", ev => {
+        if (ev.target.closest("button")) return;
+        const r0 = v.getBoundingClientRect(), dx = ev.clientX - r0.left, dy = ev.clientY - r0.top; bar.setPointerCapture(ev.pointerId);
+        const mover = e => { v.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - dx)) + "px"; v.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - dy)) + "px"; };
+        bar.addEventListener("pointermove", mover); bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", mover), {once: true});
+      });
+      v.addEventListener("pointerdown", () => { v.style.zIndex = ++zVentana; });
+      v.querySelector("[data-max]").onclick = () => v.classList.toggle("max");
+      v.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.stopPropagation(); v._cerrar(); } });
+    }
+    const cuerpo = v.querySelector(".bb-ven-cuerpo"), origen = {padre: nodo.parentNode, sig: nodo.nextSibling};
+    cuerpo.appendChild(nodo);
+    v.hidden = false; v.style.zIndex = ++zVentana;
+    const previo = document.activeElement;
+    v._cerrar = () => { v.hidden = true; if (origen.padre) origen.padre.insertBefore(nodo, origen.sig && origen.sig.parentNode === origen.padre ? origen.sig : null);
+      if (alCerrar) alCerrar(); if (previo && previo.focus && document.contains(previo)) previo.focus(); };
+    v.querySelector("[data-cerrar]").onclick = () => v._cerrar();
+    setTimeout(() => { if (!v.contains(document.activeElement)) (v.querySelector(".bb-ven-cuerpo input:not([type=range]),.bb-ven-cuerpo textarea,.bb-ven-cuerpo button") || v.querySelector("[data-cerrar]")).focus(); }, 0);
+    return v;
+  }
 
   /* ---------------------------------------------------------------- contenedores dentro de las páginas existentes */
   function slot(pagina, id, html, antesDe = ".grid") {
@@ -113,8 +205,8 @@
     const reglas = Object.entries(a.resumen);
     const sobre = a.hallazgos.filter(h => (h.impacto_soles || 0) > 0).reduce((s, h) => s + h.impacto_soles, 0);
     let h = `<div class="ia-chips">
-      <div class="ia-chip ${IA.filtro ? "" : "on"}" data-f=""><b>${sol(sobre)}</b><span>costo directo en riesgo (sobremedición)</span></div>` +
-      reglas.map(([k, r]) => `<div class="ia-chip ${IA.filtro === k ? "on" : ""}" data-f="${k}"><b>${r.n} <small style="font-size:11px;font-weight:400">${k}</small></b><span>${e_(r.nombre)}${r.impacto_soles ? " · " + sol(r.impacto_soles) : ""}</span></div>`).join("") + `</div>`;
+      <button type="button" class="ia-chip ${IA.filtro ? "" : "on"}" aria-pressed="${!IA.filtro}" data-f=""><b>${sol(sobre)}</b><span>costo directo en riesgo (sobremedición)</span></button>` +
+      reglas.map(([k, r]) => `<button type="button" class="ia-chip ${IA.filtro === k ? "on" : ""}" aria-pressed="${IA.filtro === k}" data-f="${k}"><b>${r.n} <small style="font-size:11px;font-weight:400">${k}</small></b><span>${e_(r.nombre)}${r.impacto_soles ? " · " + sol(r.impacto_soles) : ""}</span></button>`).join("") + `</div>`;
     const lista = a.hallazgos.filter(x => !IA.filtro || x.regla === IA.filtro);
     const vis = IA.verTodos ? lista : lista.slice(0, 12);
     h += vis.map(x => filaHallazgo(x)).join("") || '<div class="vacio">Sin hallazgos.</div>';
@@ -144,7 +236,7 @@
       <div style="text-align:right;white-space:nowrap"><b>${x.impacto_soles == null ? "" : sol(x.impacto_soles)}</b></div></div>
       <div class="ia-acc"><button class="btn sm" data-acc="3d" data-id="${x.id}">Ver en 3D</button>
       <button class="btn sm" data-acc="det" data-id="${x.id}">${IA.abiertos[x.id] ? "Ocultar" : "Evidencia"}</button>
-      <button class="btn sm pri" data-acc="narrar" data-id="${x.id}">✦ Redactar observación</button>
+      <button class="btn sm" data-acc="narrar" data-id="${x.id}">✦ Redactar observación</button>
       ${escribe() ? `<button class="btn sm" data-acc="aceptado" data-id="${x.id}">Aceptar en expediente</button>
       <button class="btn sm" data-acc="descartado" data-id="${x.id}">Descartar</button>` : ""}</div>${det}</div>`;
   }
@@ -192,25 +284,44 @@
     "¿Cuánto llevamos valorizado este mes?", "¿Vamos atrasados?", "¿Cuánto hay en riesgo?", "¿Qué capítulo tiene mayor saldo pendiente?"];
   IA.chat = [];
   function pintarParte() {
-    const box = slot("parte", "iaParte", `<div class="fila" style="margin:0 0 8px;justify-content:space-between"><h3 style="margin:0">Parte diario y costos <span class="ia-badge">✦ IA</span></h3>
-        <label class="nota" style="margin:0">Fecha <input type="date" class="inp" id="iaFecha"></label></div>
-      <div class="ia-chat" id="iaChat"><div class="ia-msg ia"><div class="ia-burb">Cuéntame qué se hizo hoy («vaciamos las columnas del 2do piso, lado A») y lo convierto en metrado y soles listos para validar.
-        También puedes preguntarme de costos: valorizado del mes, presupuesto, saldo de una partida (p. ej. 04.05.01), atraso o lo que está en riesgo.</div></div></div>
-      <div class="fila" style="margin:6px 0 0;gap:6px;flex-wrap:wrap">${EJEMPLOS.map((t, i) => `<span class="ia-ej" data-i="${i}">${e_(t)}</span>`).join("")}</div>
-      <div class="fila" style="margin:6px 0 0;gap:6px;align-items:flex-end"><textarea class="ia-txt" id="iaTexto" rows="2" style="min-height:44px;flex:1" placeholder="Escribe y pulsa Enter (Shift+Enter: nueva línea)…"></textarea>
-        ${"webkitSpeechRecognition" in window ? '<button class="btn sm" id="iaVoz" title="Dictar">🎤</button>' : ""}<button class="btn sm pri" id="iaInterp">Enviar</button></div>`, ".grid");
+    const box = slot("parte", "iaParte", `<div class="fila" style="margin:0 0 10px;justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:10px;align-items:center"><span class="bb-av" aria-hidden="true" style="width:34px;height:34px;font-size:14px">B</span>
+          <div><h3 style="margin:0">BIMbo · parte diario y costos</h3><div class="nota" style="margin:0">Cuéntame el avance o pregúntame por la plata de la obra</div></div></div>
+        <span style="display:flex;gap:8px;align-items:center"><label class="nota" style="margin:0">Fecha del parte <input type="date" class="inp" id="iaFecha"></label>
+          <button class="btn sm" type="button" id="iaChatVent" title="Abrir el chat en una ventana flotante">⧉ Ventana</button></span></div>
+      <div class="bb-chat"><div class="ia-chat" id="iaChat" role="log" aria-live="polite" aria-label="Conversación con BIMbo"><div class="ia-msg ia"><span class="bb-av" aria-hidden="true">B</span><div class="ia-burb">¡Hola! Soy <b>BIMbo</b>. Dime qué se hizo hoy, por ejemplo «vaciamos las columnas del 2do piso, lado A», y lo convierto en metrado y soles listos para registrar.
+        También respondo de costos: valorizado del mes, presupuesto, saldo de una partida (04.05.01), atraso o lo que está en riesgo.</div></div></div>
+      <div class="bb-sug" aria-label="Ejemplos">${EJEMPLOS.map((t, i) => `<button type="button" class="ia-ej" data-i="${i}">${e_(t)}</button>`).join("")}</div>
+      <div class="bb-comp"><textarea class="ia-txt" id="iaTexto" aria-label="Parte diario o pregunta de costos" rows="1" style="flex:1" placeholder="Escribe el avance o una pregunta…  (Enter envía · Shift+Enter, nueva línea)"></textarea>
+        ${"webkitSpeechRecognition" in window ? '<button class="btn bb-env" id="iaVoz" title="Dictar" aria-label="Dictar el parte">🎤</button>' : ""}<button class="btn pri bb-env" id="iaInterp" title="Enviar" aria-label="Enviar">➤</button></div></div>`, ".grid");
     if (!box || box.dataset.listo) return;
     box.dataset.listo = 1;
     $q("#iaFecha").value = (typeof S !== "undefined" && S.diaSel) || corte();
     box.querySelectorAll(".ia-ej").forEach(x => x.onclick = () => enviar(EJEMPLOS[+x.dataset.i]));
     $q("#iaInterp").onclick = () => enviar();
+    $q("#iaChatVent").onclick = () => $q("#bbVenChat") && !$q("#bbVenChat").hidden ? $q("#bbVenChat")._cerrar() : abrirChat();
     $q("#iaTexto").onkeydown = ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); enviar(); } };
+    $q("#iaTexto").oninput = ev => { const t = ev.target; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; };
     if ($q("#iaVoz")) $q("#iaVoz").onclick = () => { const r = new webkitSpeechRecognition(); r.lang = "es-PE"; r.onresult = ev => enviar(ev.results[0][0].transcript); r.start(); aviso("Escuchando…"); };
+  }
+
+  function abrirChat() {                         // el chat del parte diario en su propia ventana (lo usa también el robot)
+    if (!$q("#iaParte")) pintarParte();
+    const card = $q("#iaParte"); if (!card) return;
+    let ph = $q("#iaChatAqui");
+    if (!ph) { ph = document.createElement("div"); ph.id = "iaChatAqui"; ph.className = "card bb-aqui"; card.parentNode.insertBefore(ph, card); }
+    ph.innerHTML = `<span>💬 El chat de BIMbo está abierto en su ventana.</span><button class="btn sm" type="button">Traerlo aquí</button>`; ph.hidden = false;
+    const v = ventana("bbVenChat", "BIMbo · parte diario y costos", card, {ancho: 480, alto: Math.min(720, innerHeight - 40), icono: "💬",
+      alCerrar: () => { ph.hidden = true; $q("#iaChatVent").textContent = "⧉ Ventana"; }});
+    ph.querySelector("button").onclick = () => v._cerrar();
+    card.classList.add("bb-en-ven"); $q("#iaChatVent").textContent = "⇲ Volver a la página";
+    const c = $q("#iaChat"); if (c) c.scrollTop = c.scrollHeight;
+    setTimeout(() => $q("#iaTexto").focus(), 50);
   }
 
   async function enviar(t) {
     const texto = (t ?? $q("#iaTexto").value).trim(); if (!texto) return;
-    $q("#iaTexto").value = "";
+    $q("#iaTexto").value = ""; $q("#iaTexto").style.height = "";
     IA.chat.push({rol: "yo", texto}, {rol: "ia", cargando: true});
     pintarChat();
     const m = IA.chat[IA.chat.length - 1];
@@ -228,7 +339,7 @@
         <table style="margin-top:6px"><tbody>${r.partidas.map(x => `<tr><td>${e_(x.item)} <span class="nota">${e_(x.desc)}</span></td><td class="n">${num(x.cantidad, 3)} ${e_(x.und)}</td><td class="n">${sol(x.monto)}</td></tr>`).join("")}</tbody></table></div>`).join("");
     if (p.intencion.dudas && p.intencion.dudas.length) h += `<div style="margin-top:6px">${p.intencion.dudas.map(d => `<div>• ${e_(d)}</div>`).join("")}</div>`;
     const sug = p.intencion.sugerencias || [];
-    if (sug.length) h += `<div class="nota" style="margin:6px 0 2px">¿Quisiste decir…?</div><div class="fila" style="margin:0;gap:6px;flex-wrap:wrap">${sug.map(s => `<span class="ia-ej" data-sug="${e_(s)}">${e_(s)}</span>`).join("")}</div>`;
+    if (sug.length) h += `<div class="nota" style="margin:6px 0 2px">¿Quisiste decir…?</div><div class="fila" style="margin:0;gap:6px;flex-wrap:wrap">${sug.map(s => `<button type="button" class="ia-ej" data-sug="${e_(s)}">${e_(s)}</button>`).join("")}</div>`;
     if (!p.resumen.length && !(p.intencion.dudas || []).length) h += "<div>No encontré trabajos que registrar en ese texto.</div>";
     if (p.problemas.length) h += `<div class="ia-mal">${p.problemas.map(e_).join("<br>")}</div>`;
     if (sim) h += `<div class="ia-caja"><div class="lbl" style="margin-top:0">Validación del sistema (no se guardó)</div>
@@ -239,7 +350,7 @@
       const v = bruta(p.monto_total);
       h += `<div class="fila" style="margin-top:8px;gap:8px;justify-content:flex-end;flex-wrap:wrap"><b style="flex:1">Costo directo ${sol(p.monto_total)} · con GG, utilidad e IGV ${sol(v)} · ${p.registros.length} valores</b>`;
       if (p.registrado) h += `<span class="ia-ok">✔ registrado</span>`;
-      else if (ultimo) h += `<button class="btn sm" data-sim="${k}">Validar con el sistema</button>${!escribe() ? "" : `<button class="btn sm pri" data-reg="${k}" ${sim ? "" : "disabled title='Primero valida'"}>Registrar ${e_(fmtD(p.fecha))}</button>`}`;
+      else if (ultimo) h += `<button class="btn sm" data-sim="${k}">Validar con el sistema</button>${!escribe() ? "" : `<button class="btn sm pri" data-reg="${k}">Registrar ${e_(fmtD(p.fecha))}</button>`}`;
       h += "</div>";
     }
     return h + `<div class="nota" style="margin:4px 0 0">${e_(p.origen === "llm" ? p.proveedor + " · " + p.modelo : "intérprete " + p.origen)}</div>`;
@@ -255,8 +366,9 @@
   function pintarChat() {
     const c = $q("#iaChat"); if (!c) return;
     const ultParte = IA.chat.map((m, i) => m.r && m.r.tipo === "parte" ? i : -1).reduce((a, b) => Math.max(a, b), -1);
-    c.innerHTML = c.firstElementChild.outerHTML + IA.chat.map((m, k) => m.rol === "yo" ? `<div class="ia-msg yo"><div class="ia-burb">${e_(m.texto)}</div></div>`
-      : `<div class="ia-msg ia"><div class="ia-burb">${m.cargando ? "Pensando…" : m.error ? `<span class="ia-mal">${e_(m.error)}</span>`
+    const nuevo = k => (m => { if (m._visto) return ""; if (!m.cargando) m._visto = true; return " bb-nuevo"; })(IA.chat[k]);
+    c.innerHTML = c.firstElementChild.outerHTML + IA.chat.map((m, k) => m.rol === "yo" ? `<div class="ia-msg yo${nuevo(k)}"><div class="ia-burb">${e_(m.texto)}</div></div>`
+      : `<div class="ia-msg ia${m.cargando ? " bb-nuevo" : nuevo(k)}"><span class="bb-av" aria-hidden="true">B</span><div class="ia-burb">${m.cargando ? '<span class="bb-escribe" role="status" aria-label="BIMbo está escribiendo"><i></i><i></i><i></i></span>' : m.error ? `<span class="ia-mal">No pude procesarlo: ${e_(m.error)} Intenta de nuevo o reformula el mensaje.</span>`
         : m.r.tipo === "consulta" ? burbujaConsulta(m.r) : burbujaParte(m.r, k, m.sim, k === ultParte)}</div></div>`).join("");
     c.scrollTop = c.scrollHeight;
     c.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => enviar(b.dataset.sug));
@@ -265,7 +377,9 @@
     c.querySelectorAll("[data-sim]").forEach(b => b.onclick = async () => { const m = IA.chat[+b.dataset.sim];
       try { m.sim = await pide("/api/metrado", {fecha: m.r.fecha, simular: true, registros: m.r.registros}); pintarChat(); } catch (err) { alert(err.message); } });
     c.querySelectorAll("[data-reg]").forEach(b => b.onclick = async () => { const m = IA.chat[+b.dataset.reg], p = m.r;
-      if (!confirm(`Se registrarán ${p.registros.length} valores (${sol(p.monto_total)} de costo directo) con fecha ${fmtD(p.fecha)}. ¿Continuar?`)) return;
+      try { m.sim = m.sim || await pide("/api/metrado", {fecha: p.fecha, simular: true, registros: p.registros}); pintarChat(); } catch (err) { return alert(err.message); }
+      if (m.sim.rechazados.length) return alert(`No se puede registrar: ${m.sim.rechazados.length} valor(es) no pasan la validación. Corrige el texto y vuelve a enviarlo.`);
+      if (!confirm(`Registrar ${p.registros.length} valores (${sol(p.monto_total)} de costo directo) con fecha ${fmtD(p.fecha)}?${m.sim.alertas.length ? `\n\n⚠ ${m.sim.alertas.length} alerta(s) de mayor metrado:\n${m.sim.alertas.slice(0, 3).join("\n")}` : ""}`)) return;
       try { const r = await pide("/api/metrado", {fecha: p.fecha, simular: false, registros: p.registros, origen: "ia-parte-diario"});
         p.registrado = true; m.sim = null; IA.aud = null; IA.costos = null;
         IA.chat.push({rol: "ia", r: {tipo: "consulta", texto: `Registrado: ${r.aplicados.length} valores por ${sol(r.monto_cd)} de costo directo. Queda en la bitácora con el texto original.`, cifras: [], corte: p.fecha, origen: "registro"}});
@@ -340,7 +454,8 @@
       <div class="ia-pasos" id="iaSimPasos"></div><div id="iaSimC" class="ia-sim-c"><div class="vacio">Elige la fecha de corte y pulsa «Simular». El sistema genera una nube de puntos como la de un vuelo real (con 2 registros falsos sembrados) y recorre la cadena completa.</div></div>
       <div class="fila" style="margin:10px 0 0;gap:6px;justify-content:flex-end"><button class="btn sm" id="iaSimAnt">◀ Anterior</button><button class="btn sm" id="iaSimAuto">▶ Auto</button><button class="btn sm pri" id="iaSimSig">Siguiente ▶</button></div></div>`;
     o.hidden = false;
-    $q("#iaSimX").onclick = () => { clearInterval(SIM.auto); pararEtapas(); o.hidden = true; };
+    const cerrarSim = dialogo(o, () => { clearInterval(SIM.auto); pararEtapas(); o.hidden = true; }, "Simulación paso a paso");
+    $q("#iaSimX").onclick = cerrarSim;
     $q("#iaSimIr").onclick = correrSimulacion;
     $q("#iaSimAnt").onclick = () => irPaso(SIM.i - 1);
     $q("#iaSimSig").onclick = () => irPaso(SIM.i + 1);
@@ -351,7 +466,7 @@
   }
   const TIT = ["Vuelo del dron", "Nube → elementos", "Elementos → partidas", "Metrado", "Soles", "Alertas", "Valorización"];
   function pasosBarra(act, cargando) {
-    $q("#iaSimPasos").innerHTML = TIT.map((t, i) => `<div class="${i === act ? "on" : i < act ? "ok" : ""} ${cargando === i ? "carga" : ""}" data-p="${i}"><span>${i + 1}</span>${t}</div>`).join("");
+    $q("#iaSimPasos").innerHTML = TIT.map((t, i) => `<button type="button" class="${i === act ? "on" : i < act ? "ok" : ""} ${cargando === i ? "carga" : ""}" ${i === act ? 'aria-current="step"' : ""} data-p="${i}"><span>${i + 1}</span>${t}</button>`).join("");
     $q("#iaSimPasos").querySelectorAll("[data-p]").forEach(x => x.onclick = () => SIM.r && irPaso(+x.dataset.p));
   }
   async function correrSimulacion() {
@@ -395,7 +510,7 @@
       h += grande([["Valorizado", sol(z.valorizado), `antes ${sol(a.valorizado)}`], ["SPI", z.spi == null ? "—" : num(z.spi, 2), `antes ${a.spi == null ? "—" : num(a.spi, 2)} · ${e_(z.estado_plazo || "")}`, z.spi >= 1 ? "ok" : z.spi >= 0.9 ? "warn" : "bad"],
         ["En riesgo", sol(z.en_riesgo), "se descuenta del neto", z.en_riesgo ? "bad" : ""], ["Neto recomendado", sol(z.neto_recomendado), `antes ${sol(a.neto_recomendado)}`, "ok"]]) +
         vz(z.valorizacion_neta) + `<div class="ia-caja" style="font-size:13.5px">${e_(d.conclusion)}</div>
-        <div class="nota">Para hacerlo de verdad: Parte diario › Avance por dron (subir la nube o «Probar con nube sintética») › Validar › Registrar.</div>`; }
+        <div class="nota">Para hacerlo de verdad: Avance por dron (subir la nube o «Probar con nube sintética») › Validar › Registrar.</div>`; }
     $q("#iaSimC").innerHTML = h;
     if ($q("#iaSimVer")) $q("#iaSimVer").onclick = () => { $q("#iaSimO").hidden = true; ir("visor"); resaltar(d.ids_construidos, "Simulación · construidos según el dron"); };
     if ($q("#iaSimVerA")) $q("#iaSimVerA").onclick = () => { if (!d.ids_alerta.length) return aviso("Sin alertas"); $q("#iaSimO").hidden = true; ir("visor"); resaltar(d.ids_alerta, "Simulación · registrado y no visto"); };
@@ -409,7 +524,7 @@
     return `<div class="lbl" style="margin-top:12px">La obra construyéndose · nube de puntos por etapas</div>
       <div class="fila" style="margin:6px 0;gap:8px;flex-wrap:wrap;align-items:center">
         <button class="btn sm pri" id="iaEtPlay">▶ Reproducir</button>
-        <input type="range" id="iaEtT" min="0" max="100" value="0" style="flex:1;min-width:180px">
+        <input type="range" id="iaEtT" aria-label="Día de obra" min="0" max="100" value="0" style="flex:1;min-width:180px">
         <label class="nota" style="margin:0">velocidad <select class="inp" id="iaEtVel" style="height:26px"><option value="7">1 semana/s</option><option value="20" selected>3 semanas/s</option><option value="45">1.5 meses/s</option></select></label>
         <div class="seg" id="iaEtModo"><button class="on" data-m="fecha">Por fecha</button><button data-m="rgb">Color del concreto</button></div>
         <label class="nota" style="margin:0"><input type="checkbox" id="iaEtMalla" checked> modelo BIM</label>
@@ -474,7 +589,8 @@
       $q("#iaEtMalla").onchange = ev => { V.cfg.malla = ev.target.checked; V.dibujar(); };
       $q("#iaEtEnt").onchange = ev => { V.cfg.entorno = ev.target.checked; V.dibujar(); };
       pintarT();
-      if (ET.autoPlay) { ET.autoPlay = false; ET.t = 0; sl.value = 0; $q("#iaEtPlay").click(); }
+      if (ET.autoPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches) { ET.autoPlay = false; ET.t = 0; sl.value = 0; $q("#iaEtPlay").click(); }
+      ET.autoPlay = false;
     } catch (err) { ET.autoPlay = false; lienzo.innerHTML = `<div class="vacio">${e_(err.message)}</div>`; }
   }
 
@@ -500,19 +616,19 @@
   const EST = {construido: ["Construido (medido)", "ok"], inferido: ["Inferido por secuencia", ""], dudoso: ["Dudoso · revisar", "warn"],
     no_construido: ["No construido", "bad"], no_observable: ["No observable", ""]};
   function pintarDron() {
-    const box = slot("parte", "iaDron", `<div class="fila" style="margin:0 0 8px;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    const box = slot("dron", "iaDron", `<div class="fila" style="margin:0 0 8px;justify-content:space-between;flex-wrap:wrap;gap:8px">
         <h3 style="margin:0">Avance por dron · nube de puntos vs. modelo <span class="ia-badge">✦ IA</span></h3>
         <span class="nota" id="iaDronMeta" style="margin:0"></span></div>
       <div class="fila" style="margin:0;gap:8px;flex-wrap:wrap;align-items:center">
         <label class="nota" style="margin:0">Fecha del vuelo <input type="date" class="inp" id="iaDronFecha"></label>
-        <input type="file" id="iaDronArchivo" accept=".ply,.las,.laz,.xyz,.pts,.txt,.csv,.ifc" class="inp" style="max-width:260px">
+        <input type="file" id="iaDronArchivo" aria-label="Archivo de nube de puntos o IFC" accept=".ply,.las,.laz,.xyz,.pts,.txt,.csv,.ifc" class="inp" style="max-width:260px">
         <button class="btn sm pri" id="iaDronSubir">✦ Procesar archivo</button>
         <button class="btn sm" id="iaDronDemo" title="Genera una nube desde el modelo con verdad conocida (avance según cronograma, atrasos y 2 registros falsos sembrados)">Probar con nube sintética</button>
         <button class="btn sm" id="iaDronPasos" title="Recorre vuelo → elementos → partidas → metrado → S/ → alertas → valorización sin guardar nada">▶ Simular paso a paso</button></div>
       <div id="iaDronHist" class="nota" style="margin:6px 0 0"></div>
       <div class="nota" style="margin:6px 0 0">Nube de WebODM (.laz/.ply) o de ReCap (.pts/.ply). Sube primero el <b>.ifc</b> del proyecto (exportado de Revit en coordenadas compartidas): con él la nube en UTM se convierte sola al modelo. Luego el sistema la alinea (ICP), mide cada elemento y propone el metrado; nada se registra sin tu confirmación.</div>
       <div id="iaIfc" class="nota" style="margin:6px 0 0"></div>
-      <div class="fila" style="margin:8px 0 0"><button class="btn sm" id="iaDronVer" hidden>Ver la nube de puntos en 3D</button></div>
+      <div class="fila" style="margin:8px 0 0"><button class="btn sm pri" id="iaDronVer" hidden>🛸 Ver la nube de puntos en 3D</button></div>
       <div id="iaNube"></div>
       <div id="iaDronRes"></div>`, ".grid");
     if (!box) return;
@@ -572,7 +688,7 @@
     const a = d.avance, al = d.alineacion || {}, inc = !!IA.dronInf;
     $q("#iaDronMeta").innerHTML = `${e_(d.nombre)} · ${num(d.parametros.puntos_nube, 0)} puntos · ${num(d.segundos, 1)} s · datos v.${e_(d.version_datos)}`;
     let h = `<div class="ia-chips"><div class="ia-chip on"><b>${num(a.total.avance_pct, 1)} %</b><span>avance físico (${num(a.total.construido_m3, 1)} de ${num(a.total.total_m3, 1)} m³ de concreto)</span></div>` +
-      Object.entries(EST).map(([k, [t]]) => `<div class="ia-chip" data-est="${k}"><b>${a.conteo[k]}</b><span>${t}</span></div>`).join("") + `</div>`;
+      Object.entries(EST).map(([k, [t]]) => `<button type="button" class="ia-chip" data-est="${k}" title="Ver en 3D"><b>${a.conteo[k]}</b><span>${t}</span></button>`).join("") + `</div>`;
     h += `<div class="ia-kv"><div>Alineación ICP</div><div>${al.aplicada ? `desplazamiento ${al.traslacion_m.map(x => num(x, 3)).join(" / ")} m · giro ${num(al.giro_z_grados, 2)}° · residuo ${num(al.rmse_m * 100, 1)} cm · ${num(al.fraccion_emparejada * 100, 0)} % de puntos emparejados${al.georreferencia ? ` · <span class="tag ok">convertida desde coordenadas UTM/compartidas con el IFC (estaba a ${num(al.georreferencia.distancia_original_km, 0)} km del origen del modelo)</span>` : ""}${al.aviso ? ` <span class="ia-mal">⚠ ${e_(al.aviso)}</span>` : ""}` : "sin alinear"}</div>
       <div>Criterio</div><div>construido si ≥ ${num(d.parametros.cobertura_construido * 100, 0)} % de su parte visible tiene puntos a &lt; ${num(d.parametros.tolerancia_m * 100, 0)} cm; no se juzga lo que el dron no puede ver (&lt; ${num(d.parametros.min_fraccion_visible * 100, 0)} % visible)</div></div>`;
     if (d.metricas) {
@@ -602,7 +718,7 @@
         ${sim.alertas.length ? `<div class="ia-mal">${sim.alertas.slice(0, 8).map(e_).join("<br>")}</div>` : '<div class="ia-ok">✔ sin alertas de mayor metrado</div>'}</div>`;
     h += `<div class="fila" style="margin-top:10px;gap:8px;justify-content:flex-end;flex-wrap:wrap">
         <label class="nota" style="margin:0;flex:1"><input type="checkbox" id="iaDronInf" ${inc ? "checked" : ""}> incluir inferidos (${d.registros_inferidos.length} valores, ${sol(d.monto_inferidos)}): ocultos por lo construido encima</label>
-        <b>${sol(total)} de costo directo (${sol(bruta(total))} con GG, UT e IGV) · ${regs.length} valores</b>${regs.length ? `<button class="btn sm" id="iaDronSim">Validar con el sistema</button>${escribe() ? `<button class="btn sm pri" id="iaDronReg" ${sim ? "" : "disabled title='Primero valida'"}>Registrar ${e_(fmtD(d.fecha))}</button>` : ""}` : ""}</div>`;
+        <b>${sol(total)} de costo directo (${sol(bruta(total))} con GG, UT e IGV) · ${regs.length} valores</b>${regs.length ? `<button class="btn sm" id="iaDronSim">Validar con el sistema</button>${escribe() ? `<button class="btn sm pri" id="iaDronReg">Registrar ${e_(fmtD(d.fecha))}</button>` : ""}` : ""}</div>`;
     $q("#iaDronRes").innerHTML = h;
     const R = $q("#iaDronRes");
     $q("#iaDron").querySelectorAll("[data-est]").forEach(c => c.onclick = () => { const ids = d.ids_por_estado[c.dataset.est]; if (!ids.length) return aviso("Ningún elemento en ese estado"); ir("visor"); resaltar(ids, "Dron · " + EST[c.dataset.est][0]); });
@@ -611,7 +727,9 @@
     $q("#iaDronInf").onchange = ev => { IA.dronInf = ev.target.checked; IA.dronSim = null; pintarResultadoDron(); };
     if ($q("#iaDronSim")) $q("#iaDronSim").onclick = async () => { try { IA.dronSim = await pide("/api/metrado", {fecha: d.fecha, simular: true, registros: regs}); pintarResultadoDron(); } catch (err) { alert(err.message); } };
     if ($q("#iaDronReg")) $q("#iaDronReg").onclick = async () => {
-      if (!confirm(`Se registrarán ${regs.length} valores (${sol(total)}) con fecha ${fmtD(d.fecha)} a partir del vuelo del dron. ¿Continuar?`)) return;
+      let v; try { v = IA.dronSim || await pide("/api/metrado", {fecha: d.fecha, simular: true, registros: regs}); } catch (err) { return alert(err.message); }
+      if (v.rechazados.length) { IA.dronSim = v; pintarResultadoDron(); return alert(`No se puede registrar: ${v.rechazados.length} valor(es) no pasan la validación (detalle en la tarjeta).`); }
+      if (!confirm(`Registrar ${regs.length} valores (${sol(total)}) con fecha ${fmtD(d.fecha)} a partir del vuelo del dron?${v.alertas.length ? `\n\n⚠ ${v.alertas.length} alerta(s) de mayor metrado.` : ""}`)) return;
       try { const r = await pide("/api/metrado", {fecha: d.fecha, simular: false, registros: regs, origen: "ia-dron"});
         IA.dronSim = null; IA.aud = null; IA.costos = null; d.registros = []; d.registros_inferidos = []; d.resumen = []; d.resumen_inferidos = []; d.monto_total = d.monto_inferidos = 0;
         pintarResultadoDron(); aviso(`Registrado: ${r.aplicados.length} valores desde el vuelo`); S.diaSel = d.fecha; await cargarDatos(); }
@@ -753,11 +871,14 @@
     dist: [["≤ 4 cm del modelo", "#16A34A"], ["4–10 cm", "#F5B00B"], ["> 10 cm", "#DC2626"], ["fuera del modelo (> 1 m)", "#D932D9"]],
     est: [["Construido", "#16A34A"], ["Inferido", "#219EB8"], ["Dudoso", "#F59E0B"], ["No construido", "#DC2626"], ["No observable", "#8C99B2"], ["Fuera del modelo", "#D932D9"]]};
 
-  function cerrarNube() { const c = $q("#iaNube"); if (c && c.dataset.abierto) { c.dataset.abierto = ""; c.innerHTML = ""; $q("#iaDronVer").textContent = "Ver la nube de puntos en 3D"; } }
+  function cerrarNube() { const v = $q("#bbVenNube"); if (v && !v.hidden) v._cerrar(); const c = $q("#iaNube"); if (c && c.dataset.abierto) { c.dataset.abierto = ""; c.innerHTML = ""; if ($q("#iaDronVer")) $q("#iaDronVer").textContent = "🛸 Ver la nube de puntos en 3D"; } }
   async function abrirVisorNube() {
     const caja = $q("#iaNube"); if (!caja) return;
-    if (caja.dataset.abierto) { caja.dataset.abierto = ""; caja.innerHTML = ""; $q("#iaDronVer").textContent = "Ver la nube de puntos en 3D"; return; }
-    caja.dataset.abierto = 1; $q("#iaDronVer").textContent = "Ocultar la nube";
+    if (caja.dataset.abierto) return cerrarNube();
+    caja.dataset.abierto = 1; $q("#iaDronVer").textContent = "✕ Cerrar la ventana de la nube";
+    const vn = ventana("bbVenNube", "Nube de puntos del dron · " + (IA.dron ? IA.dron.nombre : ""), caja, {ancho: Math.min(1180, innerWidth - 60), alto: innerHeight - 60, icono: "🛸",
+      alCerrar: () => { caja.dataset.abierto = ""; caja.innerHTML = ""; if ($q("#iaDronVer")) $q("#iaDronVer").textContent = "🛸 Ver la nube de puntos en 3D"; }});
+    vn.style.left = "30px"; vn.style.top = "30px";
     caja.innerHTML = `<div class="fila" style="margin:10px 0 6px;gap:8px;flex-wrap:wrap;align-items:center">
         <div class="seg" id="iaNubeModo"><button class="on" data-m="rgb">Color real</button><button data-m="dist">Distancia al modelo</button><button data-m="est">Estado del elemento</button></div>
         <label class="nota" style="margin:0"><input type="checkbox" id="iaNubeMalla" checked> modelo BIM</label>
@@ -770,6 +891,7 @@
       <div class="ia-sem" id="iaNubeLey" style="margin-top:6px;font-size:11.5px"></div>
       <div class="nota">Arrastra para girar · rueda para acercar · clic derecho o Shift para desplazar · el modelo se colorea por el estado que decidió el sistema.</div>`;
     const lienzo = $q("#iaNubeLienzo");
+    if (window.ResizeObserver && !lienzo._ro) { lienzo._ro = new ResizeObserver(() => NUBE.dibujar()); lienzo._ro.observe(lienzo); }
     if (!NUBE.montar(lienzo)) { lienzo.innerHTML = '<div class="vacio">Este navegador no tiene WebGL</div>'; return; }
     try {
       if (!NUBE.tieneMalla()) NUBE.cargarMalla(S.geo || await (await fetch("/api/geometria")).json());
@@ -811,7 +933,7 @@
     const hdr = document.querySelector("header"); if (!hdr || $q("#iaRol")) return;
     const el = document.createElement("span"); el.id = "iaRol"; el.className = "ia-rol";
     if (st.rol === "ingeniero" && !v)
-      el.innerHTML = `🛠 ${st.roles_activos ? `Ingeniero: <b>${e_(st.nombre || "equipo")}</b>` : "Modo local"} <span id="iaPend" class="nota" style="margin:0"></span>
+      el.innerHTML = `<span title="${st.roles_activos ? "Ingeniero" : "Modo local: todos pueden registrar"}">🛠 <b>${e_(st.roles_activos ? st.nombre || "equipo" : "local")}</b></span> <span id="iaPend" class="nota" style="margin:0"></span>
         <button class="btn sm pri" id="iaCompartir" title="Crea una versión del avance (registros, dron, hallazgos) y un enlace para que el equipo la vea">⇪ Compartir cambios</button>`;
     else
       el.innerHTML = `👁 Lectura${v ? ` · versión ${v.n} del ${e_(fh(v.fecha).slice(0, 10))}` : " · aún no hay versiones compartidas"}`;
@@ -822,7 +944,8 @@
     try {
       const p = await pide("/api/avance/pendiente"), el = $q("#iaPend"); if (!el) return;
       const n = p.elementos.nuevos.length + p.elementos.cambiados.length + p.elementos.quitados.length + (p.dron ? 1 : 0) + p.hallazgos_revisados.length;
-      el.textContent = p.hay_cambios ? `· ${n || p.partidas.length} cambio(s) sin compartir` : "· todo compartido";
+      el.textContent = p.hay_cambios ? `● ${n || p.partidas.length || 1} sin compartir` : "✔ compartido";
+      el.title = p.hay_cambios ? p.texto.join(" ") : "No hay cambios pendientes de compartir";
     } catch (_) {}
   }
   async function abrirCompartir() {
@@ -831,7 +954,8 @@
     o.innerHTML = `<div class="ia-sim" style="width:min(640px,100%);padding-top:14px"><h3 style="margin:0 0 8px">⇪ Compartir cambios</h3>
       <div id="iaCompC"><div class="vacio">Calculando qué cambió…</div></div></div>`;
     o.hidden = false;
-    o.onclick = ev => { if (ev.target === o) o.hidden = true; };
+    const cerrarComp = dialogo(o, () => { o.hidden = true; }, "Compartir cambios");
+    o.onclick = ev => { if (ev.target === o) cerrarComp(); };
     const C = $q("#iaCompC");
     try {
       const p = await pide("/api/avance/pendiente"), dv = p.valorizado_cd, sig = (p.desde_version || 0) + 1;
@@ -841,18 +965,18 @@
         <label class="nota" style="display:block;margin:10px 0 0">Nota para el equipo <input class="inp" id="iaCompNota" maxlength="500" style="width:100%" placeholder="p. ej. Losa del piso 3 y vuelo del lunes"></label>
         <div class="fila" style="justify-content:flex-end;gap:6px;margin:10px 0 0"><button class="btn sm" id="iaCompX">Cancelar</button>
           <button class="btn sm pri" id="iaCompOk" ${p.hay_cambios ? "" : "disabled"}>Compartir versión ${sig}</button></div>`;
-      $q("#iaCompX").onclick = () => { o.hidden = true; };
+      $q("#iaCompX").onclick = cerrarComp; $q("#iaCompNota").focus();
       $q("#iaCompOk").onclick = async () => {
         $q("#iaCompOk").disabled = true;
         try {
           const r = await pide("/api/avance/compartir", {nota: $q("#iaCompNota").value, autor: localStorage.getItem("nexoIA_usuario") || ""});
           C.innerHTML = `<div class="ia-ok" style="margin:0 0 8px">✔ Versión ${r.n} compartida por ${e_(r.autor)}</div>
             <div class="nota" style="margin:0 0 6px">Cualquiera con este enlace ve esta versión (solo lectura): panel, costos, auditoría, dron y visor.</div>
-            <div class="fila" style="gap:6px;margin:0"><input class="inp" id="iaCompUrl" readonly value="${e_(r.enlace_url)}" style="flex:1">
+            <div class="fila" style="gap:6px;margin:0"><input class="inp" id="iaCompUrl" aria-label="Enlace de la versión compartida" readonly value="${e_(r.enlace_url)}" style="flex:1">
               <button class="btn sm pri" id="iaCompCopiar">Copiar</button><button class="btn sm" id="iaCompX2">Cerrar</button></div>`;
           $q("#iaCompCopiar").onclick = () => { const i = $q("#iaCompUrl"); i.select();
             (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => aviso("Enlace copiado"), () => document.execCommand("copy")); };
-          $q("#iaCompX2").onclick = () => { o.hidden = true; };
+          $q("#iaCompX2").onclick = cerrarComp; $q("#iaCompCopiar").focus();
           contarPendiente(); if ($q("#iaVers")) pintarVersiones();
         } catch (err) { C.insertAdjacentHTML("beforeend", `<div class="ia-mal">${e_(err.message)}</div>`); $q("#iaCompOk").disabled = false; }
       };
@@ -861,7 +985,7 @@
   async function pintarVersiones() {
     const box = slot("config", "iaVers", `<h3>Versiones de avance compartidas</h3><div id="iaVersC"></div>
       <div class="fila" id="iaImpRevit" style="margin:8px 0 0;gap:8px;align-items:center" hidden><span class="nota" style="margin:0">Traer el avance registrado en Revit (registros_&lt;modelo&gt;.json):</span>
-        <input type="file" accept=".json" class="inp" id="iaImpRevitF" style="max-width:260px"></div>`);
+        <input type="file" accept=".json" class="inp" id="iaImpRevitF" aria-label="Archivo registros de Revit" style="max-width:260px"></div>`);
     if (!box) return;
     if (escribe() && $q("#iaImpRevit")) { $q("#iaImpRevit").hidden = false; $q("#iaImpRevitF").onchange = ev => ev.target.files[0] && importarAvanceRevit(ev.target.files[0]); }
     try {
@@ -918,6 +1042,47 @@
     } catch (err) { alert(err.message); }
   }
 
+  function ordenarValorizaciones() {               // cotizaciones (propuestas) debajo de lo vigente, junto a los precios que alimentan
+    const cot = $q("#apuRevision"), pre = $q("#iaPrecios");
+    if (cot && pre && pre.nextElementSibling !== cot) pre.after(cot);
+  }
+
+  /* ================================================================ MARCA · BIMbo (antes NEXO OBRA) */
+  const MARCA = "BIMbo";
+  function aplicarMarca() {
+    const cambia = el => { if (el && /NEXO OBRA \(NO\)|NEXO OBRA/.test(el.textContent)) el.textContent = el.textContent.replace(/NEXO OBRA \(NO\)|NEXO OBRA/g, MARCA); };
+    if (/NEXO/.test(document.title)) document.title = MARCA + " · obra y costos";
+    const mk = document.querySelector(".logo .mk"); if (mk && mk.textContent !== "B") mk.textContent = "B";
+    cambia(document.querySelector(".logo .nm")); cambia($q("#crumbObra"));
+  }
+  aplicarMarca();
+  const crumb = $q("#crumbObra");
+  if (crumb && window.MutationObserver) new MutationObserver(aplicarMarca).observe(crumb, {childList: true, characterData: true, subtree: true});
+
+  window.BIMbo = Object.assign(window.BIMbo || {}, {abrirChat});
+
+  /* ================================================================ PESTAÑA «Avance por dron» en el menú lateral
+     El panel no se modifica: se agrega la página al registro de navegación (TITULOS), un enlace en el riel, la sección
+     #pag-dron y un pintar() que sabe dibujarla. ir("dron"), el historial (#dron) y el riel funcionan como las demás. */
+  function paginaDron() {
+    try { if (typeof TITULOS === "object" && !TITULOS.dron) TITULOS.dron = "Avance por dron"; } catch (_) { return; }
+    const main = document.querySelector("main");
+    if (main && !$q("#pag-dron")) { const sec = document.createElement("section"); sec.className = "pag"; sec.id = "pag-dron"; sec.hidden = true; main.appendChild(sec); }
+    const parte = document.querySelector('#rail a[data-pag="parte"]');
+    if (parte && !document.querySelector('#rail a[data-pag="dron"]')) {
+      const a = document.createElement("a"); a.dataset.pag = "dron"; a.innerHTML = "<i>🛸</i><span>Avance por dron</span>"; a.title = "Avance por dron · nube de puntos vs. modelo";
+      a.addEventListener("click", () => ir("dron")); parte.after(a);
+    }
+    try {
+      const orig = pintar;
+      const nuevo = function () { if (typeof S !== "undefined" && S.pag === "dron") { if (!S.datos) return; pintarDron(); try { V.colorear(); } catch (_) {} return; } return orig.apply(this, arguments); };
+      eval("pintar = nuevo");
+    } catch (err) { console.error("[IA] pestaña del dron", err); }
+    if (location.hash === "#dron") ir("dron");
+  }
+  paginaDron();
+  window.BIMbo = Object.assign(window.BIMbo || {}, {irDron: () => ir("dron")});
+
   /* ================================================================ enganche con el panel */
   function envolver(nombre, extra) {
     const orig = window[nombre] || eval(nombre);            // las funciones del panel son globales
@@ -925,14 +1090,15 @@
     try { eval(nombre + " = nueva"); } catch (err) { console.error("[IA] no se pudo enganchar " + nombre, err); }
   }
   envolver("pControl", pintarAuditoria);
-  envolver("pParte", () => { pintarParte(); pintarDron(); });
-  envolver("pValorizaciones", () => { pintarSemaforo(); pintarCostos(); pintarPrecios(); });
+  envolver("pParte", pintarParte);
+  envolver("pValorizaciones", () => { pintarSemaforo(); pintarCostos(); pintarPrecios(); setTimeout(ordenarValorizaciones, 0); });
   envolver("pConfig", () => { pintarTraza(); pintarVersiones(); });
   /* ================================================================ SELECTOR DE MODELO Y VERSIÓN (cabecera) */
   async function selectorModelo() {
     let r; try { r = await pide("/api/modelos"); } catch (_) { return; }
     const hdr = document.querySelector("header"), sp = hdr && hdr.querySelector(".sp"); if (!hdr) return;
     const actual = r.actual, m = r.modelos.find(x => x.id === actual.id);
+    if (r.modelos.length === 1 && (!m || m.versiones.length <= 1)) return;   // nada que elegir: no ocupar la cabecera
     const el = document.createElement("label"); el.className = "campo"; el.style.marginLeft = "10px";
     el.innerHTML = `Modelo <select class="inp" id="iaModelo">${r.modelos.map(x => `<option value="${e_(x.id)}" ${x.id === actual.id ? "selected" : ""}>${e_(x.nombre)}</option>`).join("")}</select>
       <select class="inp" id="iaVersion" title="Versión publicada desde Revit">${(m ? m.versiones : []).map((v, i) => `<option value="${e_(v.version)}" ${v.version === actual.version ? "selected" : ""}>${e_(v.version)}${i === 0 ? " · vigente" : ""}</option>`).join("")}</select>`;

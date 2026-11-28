@@ -112,6 +112,35 @@ def auditoria():
     return a
 
 
+def panorama(corte=None):
+    """Todo lo que dibujan los gráficos del inicio: composición del presupuesto, curva por mes, capítulos, SPI, dron y
+    hallazgos. No calcula nada nuevo: reutiliza costos.resumen(), el cronograma, el último escaneo y la auditoría."""
+    aud = auditoria()
+    r = costos.resumen(corte, escaneo_ultimo=escaneo.ultimo(), auditoria=aud)
+    hoy = r["corte"]
+    meses = []
+    for per in D.cronograma().get("periodos", []):
+        if per["desde"] > hoy:
+            ev_mes = None                               # futuro: solo programado
+        else:
+            ev_mes = round(costos.ev(per["desde"], min(per["hasta"], hoy)), 2)
+        meses.append({"n": per["n"], "desde": per["desde"], "hasta": per["hasta"], "pv": round(per.get("pv_mes") or 0, 2), "ev": ev_mes})
+    reglas = {}
+    for h in aud["hallazgos"]:
+        x = reglas.setdefault(h["regla"], {"regla": h["regla"], "nombre": h["nombre"], "n": 0, "soles": 0.0, "pendientes": 0})
+        x["n"] += 1
+        x["soles"] += abs(h["impacto_soles"] or 0)
+        x["pendientes"] += not (h.get("decision") or {}).get("decision") or (h.get("decision") or {}).get("decision") == "pendiente"
+    u = escaneo.ultimo()
+    return {"corte": hoy, "presupuesto": r["presupuesto"], "programado": r["programado"], "valorizado": r["valorizado"],
+            "saldo": r["saldo"], "avance_pct": r["avance_pct"], "programado_pct": r["programado_pct"], "spi": r["spi"],
+            "estado_plazo": r["estado_plazo"], "meses": meses,
+            "capitulos": [c for c in r["por_capitulo"] if c["presupuesto"] > 0],
+            "dron": u and {"fecha": u["fecha"], "conteo": u["avance"]["conteo"], "avance_pct": u["avance"]["total"]["avance_pct"]},
+            "hallazgos": sorted(({**x, "soles": round(x["soles"], 2)} for x in reglas.values()), key=lambda x: -x["n"]),
+            "elementos": len(D.elementos())}
+
+
 def hallazgo_por_id(hid):
     h = next((x for x in auditoria()["hallazgos"] if x["id"] == hid), None)
     if not h:
@@ -207,7 +236,10 @@ def cacheado(nombre, clave, generar):
 
 def panel_html():
     html = D.PANEL.read_text(encoding="utf-8")
-    inyeccion = '<script src="/ia/nexo_ia.js"></script>\n<script src="/ia/cotizaciones.js"></script>\n'
+    h = html.lower().find("</head>")                  # tema BIMbo: después del <style> del panel, para sobrescribir solo el aspecto
+    if h >= 0:
+        html = html[:h] + '<link rel="stylesheet" href="/ia/bimbo.css">\n' + html[h:]
+    inyeccion = '<script src="/ia/nexo_ia.js"></script>\n<script src="/ia/cotizaciones.js"></script>\n<script src="/ia/bimbo_viz.js"></script>\n'
     i = html.lower().rfind("</body>")
     return (html[:i] + inyeccion + html[i:]) if i >= 0 else html + inyeccion
 
@@ -369,6 +401,10 @@ class Manejador(BaseHTTPRequestHandler):
                                    "text/html; charset=utf-8", extra=extra)
             elif ruta == "/ia/nexo_ia.js":
                 self._enviar(200, JS.read_bytes(), "application/javascript; charset=utf-8")
+            elif ruta == "/ia/bimbo_viz.js":
+                self._enviar(200, (JS.parent / "bimbo_viz.js").read_bytes(), "application/javascript; charset=utf-8")
+            elif ruta == "/ia/bimbo.css":
+                self._enviar(200, (JS.parent / "bimbo.css").read_bytes(), "text/css; charset=utf-8")
             elif ruta == "/ia/cotizaciones.js":
                 self._enviar(200, (JS.parent / "cotizaciones.js").read_bytes(), "application/javascript; charset=utf-8")
             elif ruta == "/api/presupuestos":
@@ -470,6 +506,9 @@ class Manejador(BaseHTTPRequestHandler):
                 corte = (q.get("corte") or [None])[0]
                 self._enviar(200, {"ok": True, **costos.resumen(corte[:10] if corte else None,
                                                                escaneo_ultimo=escaneo.ultimo(), auditoria=auditoria())})
+            elif ruta == "/api/ia/panorama":              # datos para los gráficos de BIMbo (solo lectura, mismas fórmulas)
+                corte = ((q.get("corte") or [""])[0][:10]) or None
+                self._enviar(200, {"ok": True, **panorama(corte)})
             elif ruta == "/api/ia/costos/modelo":         # BIM 5D: partida por partida, cuánto sale del modelo
                 self._enviar(200, {"ok": True, **costos.desde_modelo(), "cambio_version": costos.cambio_version()})
             elif ruta in ("/api/ia/simulacion/etapas", "/api/ia/simulacion/etapas.bin"):   # la obra construyéndose (solo memoria)

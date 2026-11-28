@@ -140,7 +140,9 @@ def diferencia(a, b, corte=None):
     d_bruta = costos.r2(costos.valorizacion(costos.r2(ev_b))["bruta"] - costos.valorizacion(costos.r2(ev_a))["bruta"])
     texto = []
     if nuevos or cambiados or quitados:
-        texto.append(f"{len(nuevos)} elemento(s) con avance nuevo, {len(cambiados)} corregido(s), {len(quitados)} quitado(s): "
+        partes = [f"{n} {t}" for n, t in ((len(nuevos), "elemento(s) con avance nuevo"), (len(cambiados), "corregido(s)"),
+                                            (len(quitados), "quitado(s)")) if n]
+        texto.append(", ".join(partes) + ": "
                      f"{'+' if d_cd >= 0 else '−'}S/ {abs(d_cd):,.2f} de costo directo ({'+' if d_bruta >= 0 else '−'}S/ {abs(d_bruta):,.2f} con GG, UT e IGV).")
     elif partidas:
         texto.append(f"{len(partidas)} partida(s) global(es) cambiadas: {'+' if d_cd >= 0 else '−'}S/ {abs(d_cd):,.2f} de costo directo.")

@@ -96,7 +96,7 @@ def responder_determinista(texto, r):
         tema = "dron"
         d = r["dron"]
         if not d:
-            txt = "Todavía no hay un escaneo del dron procesado para esta obra: súbelo en Parte diario › Avance por dron o usa la simulación."
+            txt = "Todavía no hay un escaneo del dron procesado para esta obra: súbelo en la pestaña Avance por dron o usa la simulación."
         else:
             txt = (f"Según el escaneo del {d['fecha']}: {_s(d['confirmado'])} de lo valorizado está confirmado por el dron, "
                    f"{_s(d['en_riesgo'])} está en riesgo ({d['n_alertas']} elemento(s) registrados que no se ven) y el dron propone "
