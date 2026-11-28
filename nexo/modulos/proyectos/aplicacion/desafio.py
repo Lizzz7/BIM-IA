@@ -16,7 +16,7 @@ def procesar(cargar_proyecto):
         total = sum((numero(r["consumo"]) * numero(r["precio"]) for r in apu["recursos"]), Decimal(0))
         apus.append({**apu, "calculado": moneda(total)})
     return {
-        "proyecto": {k: proyecto[k] for k in ("id", "nombre", "proyecto", "fuentes", "limites", "economia")},
+        "proyecto": {k: proyecto[k] for k in ("id", "nombre", "proyecto", "fuentes", "limites", "economia", "contraste")},
         "presupuestos": presupuestos,
         "auditoria": auditar(proyecto["auditoria"], presupuestos["V01"]),
         "comparacion": comparar(presupuestos["V01"], presupuestos["V02"]),

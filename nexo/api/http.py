@@ -208,6 +208,9 @@ def cacheado(nombre, clave, generar):
 def panel_html():
     html = D.PANEL.read_text(encoding="utf-8")
     inyeccion = '<script src="/ia/nexo_ia.js"></script>\n<script src="/ia/cotizaciones.js"></script>\n'
+    inyeccion += ('<a href="/proyectos/desafio-3" style="position:fixed;bottom:12px;left:12px;'
+                  'z-index:9999;background:#075985;color:white;padding:10px 16px;border-radius:8px">'
+                  'Abrir proyecto Desafío 3</a>')
     i = html.lower().rfind("</body>")
     return (html[:i] + inyeccion + html[i:]) if i >= 0 else html + inyeccion
 
@@ -321,9 +324,15 @@ class Manejador(BaseHTTPRequestHandler):
 
     # ---------------- GET
     def do_GET(self):
+        from nexo.api.desafio import atender
+        if atender(self):
+            return
         self.con_vista(self._get)
 
     def do_POST(self):
+        from nexo.api.desafio import atender
+        if atender(self):
+            return
         self.con_vista(self._post)
 
     def _redirigir(self, cookies=()):

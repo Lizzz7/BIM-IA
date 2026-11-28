@@ -138,9 +138,7 @@ def presupuestar(proyecto, version):
                     "importe": moneda(cantidad * pu), "regla": regla, "regla_version": "1",
                     "concepto": m.get("concepto", regla),
                     "formula": FORMULAS[regla], "fuente": e["fuente"],
-                    "precio_fuente": {"catalogo": codigo, "version": version,
-                                      "criterio": "Precio oficial V02 de acero" if version == "V02" and codigo == "EST-006"
-                                      else "Catálogo oficial sin IGV"},
+                    "precio_fuente": proyecto.get("fuentes_precios", {}).get(version, {}).get(codigo),
                     "parametros": proyecto["cuantias"] if regla.startswith("acero_") else {},
                     "variables": {k: v for k, v in e.items() if k.endswith(("_m", "_m2")) or k == "cantidad"},
                     "relacionados": [{"id": x["id"], "fuente": x["fuente"],

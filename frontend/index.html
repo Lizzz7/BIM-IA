@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXO · Desafío 3</title><link rel="stylesheet" href="/desafio/estilos.css">
+  <script defer src="/desafio/app.js"></script>
+</head>
+<body>
+<header><a href="/">NEXO · Proyecto anterior</a><span id="rol"></span></header>
+<main>
+  <h1>Desafío 3 <small>Multifamiliar · Arequipa</small></h1>
+  <p>Minimizar errores de cantidades y costos. Revisar, comprobar y decidir con evidencia.</p>
+  <p id="estado" role="status">Cargando proyecto…</p>
+  <nav aria-label="Recorrido">
+    <a href="#resumen">Resumen</a><a href="#variaciones">Cambios</a>
+    <a href="#auditoria">Auditoría</a><a href="#metrado">Cantidades</a><a href="#sustento">Sustento</a>
+  </nav>
+  <div id="contenido" hidden>
+    <section id="resumen">
+      <div class="acciones">
+        <label>Versión del proyecto <select id="version"><option>V01</option><option>V02</option></select></label>
+        <label id="vista-label" hidden>Presentación <select id="vista"><option value="ingeniero">Ingeniero</option><option value="cliente">Cliente (vista previa)</option></select></label>
+        <button id="publicar" hidden>Publicar para el cliente</button>
+        <button id="descargar">Descargar informe completo JSON</button>
+      </div>
+      <p id="publicacion"></p>
+      <div id="indicadores" class="tarjetas"></div>
+      <p class="aviso">Alcance académico, no presupuesto total de obra. Acero estimado, no despiece. Una diferencia presupuestal o corrección no acredita ahorro real.</p>
+      <h2>Presupuesto del alcance</h2><div class="tabla"><table><thead><tr><th>Partida</th><th>Descripción</th><th>Cantidad</th><th>Unidad</th><th>PU S/</th><th>Importe S/</th></tr></thead><tbody id="partidas"></tbody></table></div>
+      <p id="economia"></p>
+    </section>
+    <section id="variaciones">
+      <h2>¿Qué cambia de V01 a V02?</h2>
+      <p>Columnas y losas cambian de dimensiones; las vigas descuentan el nuevo espesor de losa. Ventanas mayores reducen muro y acabados. El piso cambia de partida y aumentan los tomacorrientes.</p>
+      <div id="efectos" class="tarjetas"></div>
+      <p id="reconciliacion"></p>
+      <h3>Variación del costo directo por partida</h3><div id="grafico"></div>
+      <details><summary>Ver cambios por elemento y regla</summary>
+        <p>Importes sin redondear por elemento. El ajuste de redondeo se presenta por separado.</p>
+        <div class="tabla"><table><thead><tr><th>Elemento</th><th>Regla</th><th>Antes → después</th><th>Δ S/</th></tr></thead><tbody id="cambios"></tbody></table></div>
+      </details>
+    </section>
+    <section id="auditoria">
+      <h2>Revisión de los nueve registros</h2>
+      <p>Referencia V01. Las propuestas no modifican los originales ni aprueban pagos.</p>
+      <div id="hallazgos"></div>
+      <h3>Decisiones conservadas</h3><div id="decisiones"></div>
+    </section>
+    <section id="metrado">
+      <h2>Comprobar cantidades</h2>
+      <label>Buscar elemento o partida <input id="buscar" type="search" placeholder="C-N1-A1, M01, EST-003…"></label>
+      <div class="tabla"><table><thead><tr><th>Elemento</th><th>Partida</th><th>Regla</th><th>Cantidad</th><th>Unidad</th><th>Detalle</th></tr></thead><tbody id="filas"></tbody></table></div>
+      <div class="acciones"><button id="anterior">Anterior</button><span id="pagina"></span><button id="siguiente">Siguiente</button></div>
+      <article id="elemento" tabindex="-1" hidden></article>
+    </section>
+    <section id="sustento">
+      <h2>Fuentes, límites y evaluación</h2>
+      <ul id="limites"></ul><div id="fuentes"></div>
+      <h3>APU suministrados</h3><div id="apu"></div>
+      <h3>Cinco indicadores</h3>
+      <ul>
+        <li><b>Precisión:</b> referencia independiente, unidades y tolerancias documentadas en las pruebas.</li>
+        <li><b>Productividad:</b> medir tarea manual/asistida equivalente, incluida la revisión humana.</li>
+        <li><b>Trazabilidad:</b> detalle por elemento con regla, variables, partida, precio y fuente.</li>
+        <li><b>Auditoría:</b> hallazgos, controles sin falsas alertas y decisiones justificadas.</li>
+        <li><b>Actualización:</b> efectos de cantidad, precio y reclasificación reconciliados con el presupuesto.</li>
+      </ul>
+      <p id="metricas"></p>
+      <form id="ensayo" hidden>
+        <h3>Registrar medición de productividad</h3>
+        <p>Tarea: auditar los nueve registros V01 y justificar observaciones. Incluir preparación y revisión con igual alcance y calidad.</p>
+        <label>Tiempo manual (s) <input name="manual_segundos" type="number" min="0.01" step="any" required></label>
+        <label>Tiempo asistido (s) <input name="asistido_segundos" type="number" min="0.01" step="any" required></label>
+        <label>Procedimiento y condiciones <textarea name="procedimiento" required></textarea></label>
+        <button>Guardar medición declarada</button>
+      </form>
+      <div id="ensayos"></div>
+    </section>
+  </div>
+</main>
+<footer>NEXO · Reglas para calcular; evidencia para comprobar; personas para decidir.</footer>
+</body></html>

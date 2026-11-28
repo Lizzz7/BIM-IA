@@ -1,0 +1,12 @@
+:root{font:16px/1.5 system-ui,sans-serif;color:#173042;background:#f2f5f7;--azul:#075985}
+*{box-sizing:border-box}body{margin:0}header,footer{padding:1rem 4%;background:#122d40;color:white}header{display:flex;justify-content:space-between}header a{color:white}
+main{max-width:1250px;margin:auto;padding:1.5rem}h1{line-height:1.2}h1 small{display:block;font-size:1rem;margin-top:.7rem;color:#475569}
+nav,.acciones{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}nav{position:sticky;top:0;background:#f2f5f7;padding:1rem 0;z-index:2}
+a{color:var(--azul)}section,article{background:white;padding:1.4rem;margin:1rem 0;border:1px solid #d8e2e9;border-radius:.7rem;scroll-margin-top:5rem}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.8rem;margin:1rem 0}.tarjeta{background:#edf5fa;padding:1rem;border-radius:.5rem}.tarjeta strong{display:block;font-size:1.3rem}
+.aviso{background:#fff5d9;border-left:4px solid #a16207;padding:1rem}.tabla{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;padding:.65rem;border-bottom:1px solid #e2e8f0}th{background:#f1f5f9}td:nth-last-child(1){font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;padding:.5rem;border:1px solid #a3b4c2;border-radius:.35rem}button{cursor:pointer;background:var(--azul);color:white}button:disabled{opacity:.5;cursor:default}label{display:block;margin:.5rem 0}textarea{display:block;width:100%}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;padding:1rem;font-size:.82rem}details{margin:.7rem 0}summary{cursor:pointer;font-weight:600}.hallazgo{padding:1rem;margin:.7rem 0;border-left:4px solid #a16207;background:#fff9eb}.control{border-color:#15803d;background:#f0fdf4}
+.barra{display:grid;grid-template-columns:110px 1fr 100px;gap:.7rem;align-items:center;margin:.5rem 0}.barra span{height:1rem;background:#0284c7;border-radius:3px}.barra .negativa{background:#b45309}
+.error{color:#991b1b}.fuente{overflow-wrap:anywhere;font-size:.85rem}#estado{min-height:1.5rem}#elemento{border:2px solid var(--azul)}[hidden]{display:none!important}
+@media(max-width:650px){main{padding:.7rem}section{padding:.8rem}nav{gap:.6rem;font-size:.9rem}.barra{grid-template-columns:85px 1fr 85px;font-size:.85rem}}

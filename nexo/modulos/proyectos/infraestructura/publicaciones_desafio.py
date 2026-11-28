@@ -56,6 +56,7 @@ class ArchivoProyecto:
         if any(not p["completo"] for p in resultado["presupuestos"].values()):
             raise ValueError("No publicar: existen elementos bloqueados")
         with _LOCK:
+            self.ultima()  # no extender una cadena previamente alterada
             estado = self.leer()
             contenido = {"resultado": resultado, "decisiones": estado["decisiones"]}
             # El tiempo de ejecución no cambia la identidad de los resultados.

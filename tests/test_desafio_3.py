@@ -7,6 +7,7 @@ import csv
 from copy import deepcopy
 from decimal import Decimal as D
 import hashlib
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -125,6 +126,16 @@ class CalculosTests(unittest.TestCase):
         r = presupuestar(p, "V01")
         self.assertEqual(r["economia"]["gg"], moneda(r["economia"]["cd"] * D(".12")))
         self.assertEqual(self.proyecto["economia"]["gastos_generales_pct_cd"], 10)
+
+    def test_conflicto_entre_fuentes_bloquea(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in DIRECTORIO.iterdir():
+                shutil.copy2(f, tmp)
+            csv_archivo = Path(tmp) / "04_Elementos_BIM.csv"
+            texto = csv_archivo.read_text(encoding="utf-8")
+            csv_archivo.write_text(texto.replace("C-N1-A1,", "ID-ALTERADO,", 1), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Conflicto entre fuentes"):
+                cargar(tmp)
 
 
 class PersistenciaTests(unittest.TestCase):

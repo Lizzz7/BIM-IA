@@ -4,6 +4,7 @@ from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
+from .contraste import contrastar
 
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -38,6 +39,7 @@ def cargar(directorio=DIRECTORIO):
     directorio = Path(directorio)
     archivo = directorio / "09_Datos_del_Proyecto.json"
     original = json.loads(archivo.read_text(encoding="utf-8"), parse_float=Decimal)
+    precios, fuentes_precios, contraste = contrastar(original, directorio)
     fuentes = [{"archivo": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
                 "bytes": p.stat().st_size} for p in sorted(directorio.iterdir()) if p.is_file()]
     versiones = {}
@@ -61,9 +63,7 @@ def cargar(directorio=DIRECTORIO):
         "id": "desafio-3", "nombre": "Desafío 3 · Multifamiliar Arequipa",
         "proyecto": original["proyecto"], "economia": original["economia"],
         "catalogo": original["catalogo"], "versiones": versiones, "fuentes": fuentes,
-        "precios": {v: {c["codigo"]: (Decimal("7.20") if v == "V02" and c["codigo"] == "EST-006"
-                                    else c["precio"]) for c in original["catalogo"]}
-                    for v in versiones},
+        "precios": precios, "fuentes_precios": fuentes_precios, "contraste": contraste,
         "cuantias": original["reglas"]["acero_estimado_kg_m3"],
         "auditoria": original["auditoria"]["registros"], "apu": original["apu"],
         "cambios": original["cambios"],
