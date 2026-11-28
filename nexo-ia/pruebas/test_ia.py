@@ -163,12 +163,63 @@ def test_chat_responde_costos_con_los_numeros_del_panel():
     from nexo_ia import consultas, costos
     D.usar(REPO_ID)
     assert consultas.es_pregunta("¿Cuánto llevamos valorizado este mes?") and not consultas.es_pregunta("Vaciado de columnas del piso 2")
+    assert consultas.es_pregunta("cuanto concreto llevamos valorizado") and consultas.es_pregunta("comparame columnas y placas")
     r = consultas.responder("cuánto llevamos valorizado", "2027-06-30")
     acum = next(c["valor"] for c in r["cifras"] if c["etiqueta"] == "Acumulado")
     assert abs(acum - costos.ev(hasta="2027-06-30")) < 0.01
     r = consultas.responder("saldo de la partida 04.05.01", "2027-06-30")
     assert r["tema"] == "partida" and "04.05.01" in r["texto"]
     assert consultas.responder("como va el concreto armado?", "2027-06-30")["tema"] == "capitulo"
+
+
+def test_chat_costos_llm_verifica_cifras_y_usa_respaldo():
+    from nexo_ia import consultas, costos
+    D.usar(REPO_ID)
+    res = costos.resumen("2027-06-30")
+    cap04 = next(c for c in res["por_capitulo"] if c["capitulo"] == "04")
+    # 1) LLM válido con cifras reales de la evidencia + caché
+    resp_ok = json.dumps({
+        "tema": "capitulo",
+        "texto": f"El capítulo con mayor saldo es 04 {cap04['nombre']} con S/ {cap04['saldo']:,.2f} pendientes ({cap04['avance_pct']} % de avance).",
+        "cifras": [{"etiqueta": "Saldo cap. 04", "valor_soles": cap04["saldo"]},
+                   {"etiqueta": "Presupuesto cap. 04", "valor_soles": cap04["presupuesto"]}],
+    })
+    llamadas, restaurar = _con_llm_falso(resp_ok)
+    try:
+        r1 = consultas.responder("¿Qué capítulo tiene mayor saldo pendiente?", "2027-06-30")
+        r2 = consultas.responder("¿Qué capítulo tiene mayor saldo pendiente?", "2027-06-30")
+    finally:
+        restaurar()
+    assert r1["origen"] == "llm" and r1["verificacion"]["ok"] and r1["cifras"][0]["valor"] == cap04["saldo"]
+    assert r2.get("cache") is True and llamadas[0] == 1
+
+    # 2) LLM que inventa números en texto -> reintenta y cae a determinista verificado
+    resp_alucina = json.dumps({
+        "tema": "presupuesto",
+        "texto": "El saldo pendiente es S/ 9,999,999.99 (88.8 %).",
+        "cifras": [{"etiqueta": "Inventado", "valor_soles": 9999999.99}],
+    })
+    llamadas2, restaurar2 = _con_llm_falso(resp_alucina)
+    try:
+        rf = consultas.responder("¿Cuánto presupuesto queda de saldo?", "2027-06-30")
+    finally:
+        restaurar2()
+    assert llamadas2[0] == 2 and rf["origen"].startswith("costos determinista (el LLM no pasó")
+    assert any(abs(c["valor"] - res["presupuesto"]["cd"]) < 0.01 for c in rf["cifras"])
+
+    # 3) LLM que pone un conteo o porcentaje en valor_soles -> mantiene el texto verificado y filtra la cifra no monetaria
+    resp_pct_en_soles = json.dumps({
+        "tema": "capitulo",
+        "texto": f"El avance del capítulo 04 es {cap04['avance_pct']} %.",
+        "cifras": [{"etiqueta": "Avance %", "valor_soles": 77.77},
+                   {"etiqueta": "Saldo cap. 04", "valor_soles": cap04["saldo"]}],
+    })
+    _, restaurar3 = _con_llm_falso(resp_pct_en_soles)
+    try:
+        rf3 = consultas.responder("¿Qué porcentaje lleva el capítulo 04?", "2027-06-30")
+    finally:
+        restaurar3()
+    assert rf3["origen"] == "llm" and [c["valor"] for c in rf3["cifras"]] == [cap04["saldo"]]
 
 
 # ---------------------------------------------------------------- varios modelos y publicación

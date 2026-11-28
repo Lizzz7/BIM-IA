@@ -69,6 +69,31 @@ class HTTPTests(unittest.TestCase):
                 self.pide(ruta,cuerpo,cab)
             self.assertEqual(err.exception.code,codigo)
 
+    def test_consulta_costos_con_llm_y_respaldo_por_http(self):
+        from nexo_ia import costos, llm
+        D.usar()
+        res=costos.resumen("2027-06-30")
+        salida=json.dumps({
+            "tema":"plazo",
+            "texto":f"Al 2027-06-30 se valorizó S/ {res['valorizado']:,.2f} frente a S/ {res['programado']:,.2f} programados (SPI {res['spi']}).",
+            "cifras":[{"etiqueta":"Valorizado","valor_soles":res["valorizado"]},
+                      {"etiqueta":"Programado","valor_soles":res["programado"]}],
+        })
+        with patch.object(llm,"PROVEEDOR","openai"),patch.object(llm,"MODELO","gpt-4o-mini"), \
+                patch.object(llm,"_chat",side_effect=lambda s,u,e:salida):
+            r=self.pide("/api/ia/parte",{"texto":"¿Cómo vamos en plazo y valorizado?","corte":"2027-06-30"})
+        self.assertEqual(r["tipo"],"consulta")
+        self.assertEqual(r["origen"],"llm")
+        self.assertEqual(r["proveedor"],"openai")
+        self.assertTrue(r["verificacion"]["ok"])
+        self.assertEqual(r["cifras"][0]["valor"],res["valorizado"])
+
+        with patch.object(llm,"PROVEEDOR","openai"),patch.object(llm,"MODELO","gpt-4o-mini"), \
+                patch.object(llm,"_chat",side_effect=llm.ErrorLLM("sin red")):
+            r_err=self.pide("/api/ia/parte",{"texto":"¿Cuánto llevamos valorizado?","corte":"2027-06-30"})
+        self.assertIn("error LLM",r_err["origen"])
+        self.assertTrue(r_err["cifras"])
+
 
 if __name__=="__main__":
     unittest.main()

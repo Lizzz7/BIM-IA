@@ -460,9 +460,12 @@ class Manejador(BaseHTTPRequestHandler):
             elif ruta == "/api/ia/parte":                # chat del parte diario: registra trabajos o responde de costos
                 texto = str(ped.get("texto", ""))[:2000]
                 if consultas.es_pregunta(texto):
+                    limitar(self.ip())
                     corte = (str(ped.get("corte") or "")[:10] or None)
                     r = consultas.responder(texto, corte, escaneo.ultimo(), auditoria())
-                    bitacora.anotar("consulta", texto=texto, tema=r["tema"], corte=r["corte"], usuario=self.ip())
+                    bitacora.anotar("consulta", texto=texto, tema=r["tema"], corte=r["corte"], origen=r["origen"],
+                                    proveedor=r.get("proveedor"), modelo=r.get("modelo"),
+                                    verificacion=r.get("verificacion"), ms=r.get("ms"), usuario=self.ip())
                     self._enviar(200, {"ok": True, **r})
                 else:
                     limitar(self.ip())

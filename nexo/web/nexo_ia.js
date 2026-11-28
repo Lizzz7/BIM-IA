@@ -186,7 +186,7 @@
 
   /* ================================================================ PARTE DIARIO ASISTIDO · chat de obra y costos */
   const EJEMPLOS = ["Hoy se vació columnas y placas del piso 3 sector A", "Encofrado de vigas del 2do piso, lado B, al 50%",
-    "¿Cuánto llevamos valorizado este mes?", "¿Vamos atrasados?", "¿Cuánto hay en riesgo?"];
+    "¿Cuánto llevamos valorizado este mes?", "¿Vamos atrasados?", "¿Cuánto hay en riesgo?", "¿Qué capítulo tiene mayor saldo pendiente?"];
   IA.chat = [];
   function pintarParte() {
     const box = slot("parte", "iaParte", `<div class="fila" style="margin:0 0 8px;justify-content:space-between"><h3 style="margin:0">Parte diario y costos <span class="ia-badge">✦ IA</span></h3>
@@ -243,8 +243,10 @@
   }
 
   function burbujaConsulta(r) {
+    const org = r.origen === "llm" ? `${r.proveedor} · ${r.modelo}` : r.origen;
+    const ver = r.origen === "llm" && r.verificacion && r.verificacion.ok ? ` · <span class="ia-ok">✔ cifras verificadas</span>` : "";
     return `<div>${e_(r.texto)}</div>${r.cifras.length ? `<div class="ia-cifras">${r.cifras.map(c => `<div><small>${e_(c.etiqueta)}</small><b>${sol(c.valor)}</b></div>`).join("")}</div>` : ""}
-      <div class="nota" style="margin:4px 0 0">al ${e_(fmtD(r.corte))} · ${e_(r.origen)} · <a href="#" data-ircostos>ver costos</a></div>`;
+      <div class="nota" style="margin:4px 0 0">al ${e_(fmtD(r.corte))} · ${e_(org)}${ver} · <a href="#" data-ircostos>ver costos</a></div>`;
   }
 
   function pintarChat() {
