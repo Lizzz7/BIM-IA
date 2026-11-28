@@ -36,13 +36,14 @@ class HttpDesafioTests(unittest.TestCase):
             p.stop()
         cls.temporal.cleanup()
 
-    def pedir(self, ruta="", datos=None, ingeniero=False, estado=200, cookie=None):
+    def pedir(self, ruta="", datos=None, ingeniero=False, estado=200, cookie=None, cabeceras=None):
         c = cliente_http.HTTPConnection("127.0.0.1", self.server.server_port, timeout=30)
         cab = {"Content-Type": "application/json"}
         if ingeniero:
             cab["Cookie"] = "nexo_token=prueba"
         if cookie:
             cab["Cookie"] = cookie
+        cab.update(cabeceras or {})
         c.request("GET" if datos is None else "POST", "/api/proyectos/desafio-3"+ruta,
                   None if datos is None else json.dumps(datos), cab)
         r = c.getresponse()
@@ -78,6 +79,10 @@ class HttpDesafioTests(unittest.TestCase):
         self.pedir("/decisiones", {"fila": 100, "decision": "confirmar", "motivo": "x"}, ingeniero=True, estado=400)
         self.pedir("/otra/publicar", {}, ingeniero=True, estado=404)
         self.pedir("/asistente", {"elemento": "NO-EXISTE"}, ingeniero=True, estado=404)
+        self.pedir("/publicar", {}, ingeniero=True, estado=403,
+                   cabeceras={"Origin": "https://sitio-ajeno.invalid"})
+        self.pedir("/publicar", {}, ingeniero=True, estado=400,
+                   cabeceras={"Content-Type": "text/plain"})
 
     def test_ia_sin_modelo_y_salida_no_validada(self):
         from nexo.integraciones.ia import llm

@@ -44,6 +44,11 @@ def atender(handler):
             else:
                 raise LookupError("Ruta no disponible")
         elif handler.command == "POST":
+            origen = handler.headers.get("Origin")
+            if origen and urlparse(origen).netloc != handler.headers.get("Host"):
+                raise PermissionError("Origen externo no permitido")
+            if handler.headers.get("Content-Type", "").split(";", 1)[0].strip() != "application/json":
+                raise ValueError("Se requiere Content-Type application/json")
             # No confundir permisos del proyecto anterior con este nuevo proyecto.
             if rol != "ingeniero" or handler.cookies().get("nexo_vista"):
                 raise PermissionError("Solo el ingeniero fuera de una vista compartida puede modificar el proyecto")
